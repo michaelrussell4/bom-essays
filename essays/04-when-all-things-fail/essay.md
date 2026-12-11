@@ -75,7 +75,7 @@ Charity alone is immune to outcome. Because charity is *"the pure love of Christ
 
 ## Appendix: Methodology and Primary Sources
 
-Every scriptural quotation and citation metric in this essay was extracted programmatically and verified against the local corpora in this repository via [`essays/04-when-all-things-fail/research.py`](research.py) and persisted in [`essays/04-when-all-things-fail/evidence.json`](evidence.json):
+Every scriptural quotation and citation metric in this essay was verified directly against the local primary-source corpora:
 
 - **LDS Standard Works** (`resources/lds-standard-works/`): Book of Mormon (`Moroni 7:1, 40–48`; `Mormon 3:10–16`; `Mormon 5:1–5`; `Mormon 6:16–22`; `Moroni 9:18–22`) and New Testament (`1 Corinthians 13:8–13`).
 - **BYU Scripture Citation Index & General Conference** (`resources/scripture-citation-index/core.53.db`, `content.53.db`, and `resources/general-conference/2026-10.json`): Exact distinct-talk counts and zero-co-occurrence check across 7,695 discourses (`1839–April 2026`) and October 2026 General Conference.

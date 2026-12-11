@@ -48,8 +48,6 @@ class EssayEntry:
     body_html: str
     toc_items: tuple[TocItem, ...]
     source_dir: Path
-    has_research_py: bool
-    has_evidence_json: bool
 
 
 def _normalize_base_url(base_url: str) -> str:
@@ -150,8 +148,6 @@ def load_essays(essays_dir: Path | None = None) -> list[EssayEntry]:
                 body_html=rendered,
                 toc_items=toc_items,
                 source_dir=folder,
-                has_research_py=(folder / "research.py").exists(),
-                has_evidence_json=(folder / "evidence.json").exists(),
             )
         )
 
@@ -823,18 +819,10 @@ def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
     for e in essays:
         essay_href = _url(base_url, f"/essays/{e.slug}/")
         tags_html = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in e.tags)
-        links: list[str] = [f'<a href="{html.escape(essay_href)}">Read Essay &rarr;</a>']
-        if e.has_research_py:
-            links.append(
-                f'<a href="{html.escape(_url(base_url, f"/essays/{e.slug}/research.py"))}">research.py</a>'
-            )
-        if e.has_evidence_json:
-            links.append(
-                f'<a href="{html.escape(_url(base_url, f"/essays/{e.slug}/evidence.json"))}">evidence.json</a>'
-            )
-        links.append(
-            f'<a href="{html.escape(f"{repo_url}/tree/main/essays/{e.slug}")}" target="_blank" rel="noopener">GitHub Folder</a>'
-        )
+        links: list[str] = [
+            f'<a href="{html.escape(essay_href)}">Read Essay &rarr;</a>',
+            f'<a href="{html.escape(f"{repo_url}/blob/main/essays/{e.slug}/essay.md")}" target="_blank" rel="noopener">Markdown Source</a>',
+        ]
         date_part = f"<span>{html.escape(e.date)}</span>" if e.date else ""
         subtitle_part = f'<p class="essay-subtitle">{html.escape(e.subtitle)}</p>' if e.subtitle else ""
         cards.append(
@@ -859,7 +847,7 @@ def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
     <p class="hero-lead">Evidence-focused essays auditing Book of Mormon texts, eight historical editions (1830&ndash;2013), and nearly two centuries of Latter-day Saint sermons and literature.</p>
   </section>
   <aside class="ai-notice" aria-label="AI authorship disclosure">
-    <p><strong>AI Authorship &amp; Transparency Notice:</strong> This project utilizes AI to research local primary-source corpora, draft the essays, and build the Python toolkit and static site under the repository owner's direction. The project owner does not claim full personal credit for the writing or code; every scriptural quote, edition diff, and discourse count is backed by reproducible verification scripts in the public repository.</p>
+    <p><strong>AI Authorship &amp; Transparency Notice:</strong> This project utilizes AI to research local primary-source corpora, draft the essays, and build the Python toolkit and static site under the repository owner's direction. The project owner does not claim full personal credit for the writing or code.</p>
   </aside>
   <section aria-label="Published Essays">
     <div class="essay-list">
@@ -896,14 +884,6 @@ def _render_essay_page(
     source_links: list[str] = [
         f'<a href="{html.escape(f"{repo_url}/blob/main/essays/{essay.slug}/essay.md")}" target="_blank" rel="noopener">Markdown Source</a>'
     ]
-    if essay.has_research_py:
-        source_links.append(
-            f'<a href="{html.escape(_url(base_url, f"/essays/{essay.slug}/research.py"))}">research.py</a>'
-        )
-    if essay.has_evidence_json:
-        source_links.append(
-            f'<a href="{html.escape(_url(base_url, f"/essays/{essay.slug}/evidence.json"))}">evidence.json</a>'
-        )
 
     prev_html = (
         f'<a href="{html.escape(_url(base_url, f"/essays/{prev_essay.slug}/"))}">&larr; Essay {prev_essay.number:02d}: {html.escape(prev_essay.title)}</a>'
@@ -928,10 +908,6 @@ def _render_essay_page(
     <div class="tag-row">{tags_html}</div>
     <div class="card-actions">{" &middot; ".join(source_links)}</div>
   </header>
-
-  <aside class="ai-notice" aria-label="AI-assisted essay disclosure">
-    <p><strong>AI-Assisted Essay Disclosure:</strong> Directed by the repository owner; researched, drafted, and verified with AI against local primary-source corpora. The project owner does not claim full personal credit for the writing or code.</p>
-  </aside>
 
   <details class="toc-mobile">
     <summary>Table of Contents</summary>
@@ -979,10 +955,10 @@ def _render_about(base_url: str, repo_url: str, essay_count: int) -> str:
     </aside>
 
     <h2>Purpose</h2>
-    <p><em>Book of Mormon Essays</em> is a public archive of long-form, evidence-driven essays examining Book of Mormon texts, textual evolution across historical printings, and Latter-day Saint sermon history. Rather than relying on vague recollections or secondary summaries, each essay is paired with a reproducible Python extraction script (<code>research.py</code>) and a structured JSON evidence bundle (<code>evidence.json</code>).</p>
+    <p><em>Book of Mormon Essays</em> is a public archive of long-form, evidence-driven essays examining Book of Mormon texts, textual evolution across historical printings, and Latter-day Saint sermon history. All quotes, historical edition comparisons, and citation counts are queried directly from primary-source corpora.</p>
 
     <h2>Primary-Source Corpora</h2>
-    <p>All local research scripts query a unified offline corpus (stored locally in <code>resources/</code> and omitted from GitHub due to file size limits):</p>
+    <p>The local Python research toolkit queries an offline corpus (stored locally in <code>resources/</code> and omitted from GitHub due to file size limits):</p>
     <ul>
       <li><strong>LDS Standard Works:</strong> Complete JSON texts of the Book of Mormon (6,604 verses), Doctrine and Covenants, Pearl of Great Price, Old Testament, and New Testament.</li>
       <li><strong>Eight Book of Mormon Historical Editions:</strong> Digitized verse-by-verse text of the 1830, 1837, 1840, 1841, 1879, 1920, 1981, and 2013 editions.</li>
@@ -990,8 +966,8 @@ def _render_about(base_url: str, repo_url: str, essay_count: int) -> str:
       <li><strong>Historical LDS Literature:</strong> 71 digitized 19th- and early-20th-century Latter-day Saint volumes (~6 million words).</li>
     </ul>
 
-    <h2>Reproducibility &amp; Deployment</h2>
-    <p>This static site currently houses {essay_count} published essay(s) and automatically rebuilds and deploys to GitHub Pages via GitHub Actions on every push to <code>main</code>. Source code, Markdown drafts, extraction scripts, and verification checks are public at <a href="{html.escape(repo_url)}" target="_blank" rel="noopener">{html.escape(repo_url)}</a>.</p>
+    <h2>Publishing &amp; Deployment</h2>
+    <p>This static site currently houses {essay_count} published essay(s) and automatically rebuilds and deploys to GitHub Pages via GitHub Actions on every push to <code>main</code>. Source code and Markdown essays are public at <a href="{html.escape(repo_url)}" target="_blank" rel="noopener">{html.escape(repo_url)}</a>.</p>
 
     <p><a href="{html.escape(home_href)}">&larr; Return to the Essay Archive</a></p>
   </article>
@@ -1040,9 +1016,5 @@ def build_site(
             _render_essay_page(essay, prev_e, next_e, norm_base, repo_url),
             encoding="utf-8",
         )
-        for companion in ("research.py", "evidence.json"):
-            src = essay.source_dir / companion
-            if src.exists():
-                shutil.copy2(src, essay_out / companion)
 
     return target

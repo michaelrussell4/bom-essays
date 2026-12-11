@@ -38,46 +38,7 @@ Pushing to `main` triggers [`.github/workflows/deploy.yml`](.github/workflows/de
 
 ## Essays
 
-1. **[The Skin of Blackness: Textual Proof, Prophetic Consensus, and the Modern Retreat from a Literal Book of Mormon Curse](essays/01-skin-of-blackness/essay.md)**
-   - Live essay: [https://michaelrussell4.github.io/bom-essays/essays/01-skin-of-blackness/](https://michaelrussell4.github.io/bom-essays/essays/01-skin-of-blackness/)
-   - Metadata: [`essays/01-skin-of-blackness/meta.json`](essays/01-skin-of-blackness/meta.json)
-   - Reproducible extraction & verification script: [`essays/01-skin-of-blackness/research.py`](essays/01-skin-of-blackness/research.py)
-   - Verified primary-source dataset: [`essays/01-skin-of-blackness/evidence.json`](essays/01-skin-of-blackness/evidence.json)
-   - Reproduce & verify locally (requires `resources/`):
-     ```bash
-     uv run python essays/01-skin-of-blackness/research.py
-     uv run python essays/01-skin-of-blackness/research.py --verify
-     ```
-
-2. **[Work and Glory Is Not Purpose: Why Moses 1:39 Describes What God Does—Not Why He Does It](essays/02-work-and-glory-not-purpose/essay.md)**
-   - Live essay: [https://michaelrussell4.github.io/bom-essays/essays/02-work-and-glory-not-purpose/](https://michaelrussell4.github.io/bom-essays/essays/02-work-and-glory-not-purpose/)
-   - Metadata: [`essays/02-work-and-glory-not-purpose/meta.json`](essays/02-work-and-glory-not-purpose/meta.json)
-   - Reproducible extraction & verification script: [`essays/02-work-and-glory-not-purpose/research.py`](essays/02-work-and-glory-not-purpose/research.py)
-   - Verified primary-source dataset: [`essays/02-work-and-glory-not-purpose/evidence.json`](essays/02-work-and-glory-not-purpose/evidence.json)
-   - Reproduce & verify locally (requires `resources/`):
-     ```bash
-     uv run python essays/02-work-and-glory-not-purpose/research.py
-     uv run python essays/02-work-and-glory-not-purpose/research.py --verify
-     ```
-
-3. **[Weak Things Made Strong: Why Ether 12:27 Is About God Working Through Weakness—Not Turning Your Flaws Into Personal Strengths](essays/03-weak-things-become-strong/essay.md)**
-   - Live essay: [https://michaelrussell4.github.io/bom-essays/essays/03-weak-things-become-strong/](https://michaelrussell4.github.io/bom-essays/essays/03-weak-things-become-strong/)
-   - Metadata: [`essays/03-weak-things-become-strong/meta.json`](essays/03-weak-things-become-strong/meta.json)
-   - Reproducible extraction & verification script: [`essays/03-weak-things-become-strong/research.py`](essays/03-weak-things-become-strong/research.py)
-   - Verified primary-source dataset: [`essays/03-weak-things-become-strong/evidence.json`](essays/03-weak-things-become-strong/evidence.json)
-   - Reproduce & verify locally (requires `resources/`):
-     ```bash
-     uv run python essays/03-weak-things-become-strong/research.py
-     uv run python essays/03-weak-things-become-strong/research.py --verify
-     ```
-
-4. **[When All Things Must Fail: Reading Moroni 7:46 Through Mormon's Own Loss of Faith and Hope](essays/04-when-all-things-fail/essay.md)**
-   - Live essay: [https://michaelrussell4.github.io/bom-essays/essays/04-when-all-things-fail/](https://michaelrussell4.github.io/bom-essays/essays/04-when-all-things-fail/)
-   - Metadata: [`essays/04-when-all-things-fail/meta.json`](essays/04-when-all-things-fail/meta.json)
-   - Reproducible extraction & verification script: [`essays/04-when-all-things-fail/research.py`](essays/04-when-all-things-fail/research.py)
-   - Verified primary-source dataset: [`essays/04-when-all-things-fail/evidence.json`](essays/04-when-all-things-fail/evidence.json)
-   - Reproduce & verify locally (requires `resources/`):
-     ```bash
-     uv run python essays/04-when-all-things-fail/research.py
-     uv run python essays/04-when-all-things-fail/research.py --verify
-     ```
+1. **[The Skin of Blackness: Textual Proof, Prophetic Consensus, and the Modern Retreat from a Literal Book of Mormon Curse](essays/01-skin-of-blackness/essay.md)** — [Read on Site](https://michaelrussell4.github.io/bom-essays/essays/01-skin-of-blackness/)
+2. **[Work and Glory Is Not Purpose: Why Moses 1:39 Describes What God Does—Not Why He Does It](essays/02-work-and-glory-not-purpose/essay.md)** — [Read on Site](https://michaelrussell4.github.io/bom-essays/essays/02-work-and-glory-not-purpose/)
+3. **[Weak Things Made Strong: Why Ether 12:27 Is About God Working Through Weakness—Not Turning Your Flaws Into Personal Strengths](essays/03-weak-things-become-strong/essay.md)** — [Read on Site](https://michaelrussell4.github.io/bom-essays/essays/03-weak-things-become-strong/)
+4. **[When All Things Must Fail: Reading Moroni 7:46 Through Mormon's Own Loss of Faith and Hope](essays/04-when-all-things-fail/essay.md)** — [Read on Site](https://michaelrussell4.github.io/bom-essays/essays/04-when-all-things-fail/)

@@ -250,7 +250,7 @@ The modern claim that these passages were always meant figuratively is a retroac
 
 ## Appendix: Methodology and Primary Sources
 
-Every scriptural comparison, lexical count, historical edition diff, and pre-1971 primary quotation in this essay was extracted programmatically and verified against the local corpora in this repository via [`essays/01-skin-of-blackness/research.py`](research.py) and persisted in [`essays/01-skin-of-blackness/evidence.json`](evidence.json):
+Every scriptural comparison, lexical count, historical edition diff, and pre-1971 primary quotation in this essay was verified directly against the local primary-source corpora:
 
 - **LDS Standard Works** (`resources/lds-standard-works/`): Complete JSON editions of the Book of Mormon (6,604 verses), Pearl of Great Price, Old Testament, New Testament, and Doctrine and Covenants.
 - **Book of Mormon Historical Editions** (`resources/bom-historical-editions/editions/`): Complete verse-by-verse text of the `1830`, `1837`, `1840`, `1841`, `1879`, `1920`, `1981`, and `2013` editions.

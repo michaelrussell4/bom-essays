@@ -96,7 +96,7 @@ Read alongside Moroni's awkward hands, Paul's unremoved thorn, and the Doctrine 
 
 ## Appendix: Methodology and Primary Sources
 
-All scriptural passages, eight-edition comparisons, citation counts, and General Conference quotations in this essay were extracted programmatically and verified against the local corpora in this repository via [`essays/03-weak-things-become-strong/research.py`](research.py) and persisted in [`essays/03-weak-things-become-strong/evidence.json`](evidence.json):
+All scriptural passages, eight-edition comparisons, citation counts, and General Conference quotations in this essay were verified directly against the local primary-source corpora:
 
 - **LDS Standard Works** (`resources/lds-standard-works/`): Book of Mormon (`Ether 12:23–29`, `Mormon 8:12`, `9:31`, `2 Nephi 3:13`), New Testament (`1 Corinthians 1:26–29`, `2 Corinthians 12:7–10`, `Hebrews 11:34`), Doctrine and Covenants (`1:19–20`, `35:13`, `124:1`, `133:58–59`), Pearl of Great Price (`Moses 6:31–32`), and Old Testament (`Exodus 4:10–11`, `Jeremiah 1:6–7`, `1 Samuel 3:1`, `16:7`).
 - **Book of Mormon Historical Editions** (`resources/bom-historical-editions/editions/`): Eight-edition comparison of `Ether 12:27` (`1830–2013`).

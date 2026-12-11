@@ -97,7 +97,7 @@ Knowing a craftsman's trade and pride is not knowing why the craftsman chose to 
 
 ## Appendix: Methodology and Primary Sources
 
-Every scriptural passage, citation count, co-occurrence metric, and General Conference quotation in this essay was extracted programmatically and verified against the local corpora in this repository via [`essays/02-work-and-glory-not-purpose/research.py`](research.py) and persisted in [`essays/02-work-and-glory-not-purpose/evidence.json`](evidence.json):
+Every scriptural passage, citation count, co-occurrence metric, and General Conference quotation in this essay was verified directly against the local primary-source corpora:
 
 - **Pearl of Great Price** (`resources/lds-standard-works/pearl-of-great-price.json`): Full text of `Moses 1:27–42`.
 - **BYU Scripture Citation Index** (`resources/scripture-citation-index/core.53.db` and `content.53.db`): Complete citation counts and full decompressed texts across 7,695 discourses (`1839–April 2026`), supplemented by `resources/general-conference/2026-10.json`.
