@@ -1774,7 +1774,8 @@ def _render_essay_page(
     {action_bar_html}
   </header>
 
-  <details class="toc-mobile">
+  {(
+    f'''<details class="toc-mobile">
     <summary>Table of Contents</summary>
     <ul class="toc-list" style="margin-top:0.65rem;">{toc_links}</ul>
   </details>
@@ -1784,7 +1785,10 @@ def _render_essay_page(
       <p class="toc-title">Contents</p>
       <ul class="toc-list">{toc_links}</ul>
     </aside>
-    <article class="prose">
+    <article class="prose">'''
+    if essay.toc_items
+    else '<article class="prose">'
+  )}
       {essay.body_html}
       <aside class="essay-end-actions" aria-label="Share or download essay">
         <span class="essay-end-actions-label">Read offline or share this essay:</span>
@@ -1799,7 +1803,7 @@ def _render_essay_page(
         <span>{next_html}</span>
       </nav>
     </article>
-  </div>
+  {("</div>" if essay.toc_items else "")}
 </main>"""
 
     return _render_shell(
