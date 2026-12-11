@@ -12,7 +12,7 @@ The offending paragraph—which had already been scrubbed from digital editions 
 
 That institutional moment captures a striking theological reversal. For roughly 180 years—from the first printing of the Book of Mormon in Palmyra in March 1830 through the late twentieth century—the "skin of blackness" placed upon the Lamanites was read as a literal, visible change in skin pigmentation caused by God as the outward mark of a divine curse, and lifted when the Lamanites repented and united with the Nephites. Over the past few decades, however, growing moral and political sensitivities around race have driven a sweeping retreat from that plain reading. Today, modern apologists and institutional study helps routinely tell readers that "skin of blackness" is a Hebrew idiom for spiritual darkness, a metaphor for covenant alienation, or even a reference to dyed animal-skin garments—and senior Church leaders publicly disavow the very interpretation that their predecessors taught from the pulpit as settled scripture.
 
-This essay demonstrates that the modern non-literal reinterpretation cannot survive an honest reading of the primary evidence. Across five interlocking textual proofs inside the Book of Mormon itself, across eight historical editions from 1830 to 2013, across parallel 1830s Restoration scriptures, and across nearly two centuries of prophetic and General Conference discourse (1839–2026), the evidence is unambiguous: the Book of Mormon describes a literal darkening and subsequent whitening of human skin, and Latter-day Saint prophets unanimously understood it that way until late twentieth- and twenty-first-century social pressures made the plain text untenable to defend.
+This essay demonstrates that the modern non-literal reinterpretation cannot survive an honest reading of the primary evidence. Across five interlocking textual proofs inside the Book of Mormon itself, across eight historical editions from 1830 to 2013, across parallel 1830s Restoration scriptures, and across more than a century of prophetic and General Conference discourse, the evidence is unambiguous: the Book of Mormon describes a literal darkening and subsequent whitening of human skin, and Latter-day Saint prophets unanimously understood it that way until late twentieth- and twenty-first-century social pressures made the plain text untenable to defend.
 
 ---
 
@@ -142,7 +142,7 @@ Unable to rewrite the canonical verses themselves without undermining the Book o
 
 *(Notably, the 1981 heading to **3 Nephi 2**—which reads `"Converted Lamanites become white and are called Nephites"`—survived into 2013 untouched, an artifact of incomplete editorial revision.)*
 
-What changed between 1981 and 2013 was not the ancient text of Nephi or Mormon. What changed was the modern Church's willingness to summarize aloud what the text actually says.
+What changed between 1981 and 2013 was not the ancient text of Nephi or Mormon. What changed was the modern Church's willingness to summarize aloud what the text actually says. That same year, in December 2013, the Church published its *Race and the Priesthood* Gospel Topics essay, formally declaring: *"Today, the Church disavows the theories advanced in the past that black skin is a sign of divine disfavor or curse... Church leaders today unequivocally condemn all racism, past and present, in any form."*
 
 ---
 
@@ -175,67 +175,15 @@ Far from fading out in the nineteenth century, the literal teaching continued un
   > "The day of the Lamanites is nigh. For years they have been growing delightsome, and **they are now becoming white and delightsome, as they were promised** [2 Ne. 30:6]. In this picture of the twenty Lamanite missionaries, **fifteen of the twenty were as light as Anglos**; five were darker but equally delightsome. **The children in the home placement program in Utah are often lighter than their brothers and sisters in the hogans on the reservation.** At one meeting a father and mother and their sixteen-year-old daughter were present, the little member girl—sixteen—sitting between the dark father and mother, and **it was evident she was several shades lighter than her parents—on the same reservation, in the same hogan, subject to the same sun and wind and weather.** There was the doctor in a Utah city who for two years had had an Indian boy in his home who stated that **he was some shades lighter than the younger brother just coming into the program from the reservation. These young members of the Church are changing to whiteness and to delightsomeness.**"
   Notice how Kimball preemptively ruled out environmental sun exposure (*"on the same reservation, in the same hogan, subject to the same sun and wind and weather"*): he meant a literal, miraculous lightening of human skin pigmentation caused by righteousness.
 - **Spencer W. Kimball (April 6, 1963, `GC 1963-04:63`, *"The Book of Vital Messages"*)**: *"It is the life story of the ancestors of the Indians and accounts for their dark skins."*
-- **Milton R. Hunter (April 6, 1970, `GC 1970-04:136`, *"Witnesses to the Book of Mormon"*)**: In the last General Conference talk to cite `2 Nephi 5:21` in the last 56 years, Hunter stated plainly: *"They split into two groups, called Nephites and Lamanites. The latter group became dark or bronze colored, such as the American Indians. ... The Book of Mormon speaks of the Nephites as 'a white and delightsome people.' [2 Ne. 5:21]"*
+- **Milton R. Hunter (April 6, 1970, `GC 1970-04:136`, *"Witnesses to the Book of Mormon"*)**: Even as late as April 1970 in General Conference, Hunter stated plainly: *"They split into two groups, called Nephites and Lamanites. The latter group became dark or bronze colored, such as the American Indians. ... The Book of Mormon speaks of the Nephites as 'a white and delightsome people.' [2 Ne. 5:21]"*
 
 These were not fringe speculators. They were Presidents of the Church (Young, Taylor, Woodruff, Joseph Fielding Smith, Kimball), First Presidency counselors (Cannon, Romney), and Apostles and Seventies (Kimball, Pratt, Roberts, Hunter). For 140 years after 1830, **not a single General Conference speaker or canonical commentator ever suggested that the Lamanite dark skin was figurative or a garment.**
 
 ---
 
-## Part IV: Quantifying the Modern Retreat (1839–2026)
+## Part IV: Stress-Testing Contemporary Non-Literal Theories
 
-What happened after April 1970? A full-corpus audit of **all 7,695 discourses** in the BYU Scripture Citation Index (1839–April 2026)—covering the *Journal of Discourses*, *Teachings of the Prophet Joseph Smith*, and General Conference—supplemented by the **October 2026 General Conference** (`2026-10.json`) reveals a stark, empirically measurable silencing.
-
-### 1. Scripture Citation Counts Across Four Eras (1839–2026)
-
-| Verse | Total Talks | 1839–1886 (JoD / TPJS) | 1942–1970 (GC) | 1971–1999 (GC) | 2000–2026 (GC) | Last Cited |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`2 Nephi 5:21`** *(skin of blackness)* | **13** | 10 | 3 | **0** | **0** | **Apr 1970** |
-| **`2 Nephi 5:22`** *(loathsome)* | **5** | 4 | 1 | **0** | **0** | **Apr 1947** |
-| **`2 Nephi 5:23`** *(seed that mixeth)* | **6** | 5 | 1 | **0** | **0** | **Apr 1947** |
-| **`2 Nephi 5:24`** *(idle people)* | **5** | 4 | 1 | **0** | **0** | **Apr 1947** |
-| **`Alma 3:6`** *(skins were dark)* | **2** | 2 | **0** | **0** | **0** | **Apr 1871** |
-| **`Alma 3:14–16, 19`** *(mark / curse)* | **1** | 1 | **0** | **0** | **0** | **Oct 1865** |
-| **`3 Nephi 2:15–16`** *(skin became white)* | **1** | 1 | **0** | **0** | **0** | **Aug 1878** |
-| **`Mormon 5:15`** *(dark, filthy, loathsome)* | **5** | 4 | 1 | **0** | **0** | **Apr 1956** |
-| **`Jacob 3:5, 8`** *(skins whiter than yours)* | **2 / 2** | 1 / 0 | 0 / 1 | 1\* / 1\* | **0 / 0** | **Oct 1998\*** |
-| **`Jacob 3:9`** *(revile no more)* | **5** | 0 | 2 | 1\* | 2\*\* | **Apr 2006\*\*** |
-| **`2 Nephi 30:6`** *(white → pure)* | **29** | 19 | 7 | 2 | 1\*\*\* | **Oct 2017\*\*\*** |
-
-*\*In October 1998 (`GC 1998-10:75`), Jeffrey R. Holland cited the broad chapter span `"Jacob 2 and Jacob 3"` in a footnote on chastity without quoting verses 5, 8, or 9.*
-*\*\*In April 2004 (`GC 2004-04:92`, Clate W. Mask Jr.) and April 2006 (`GC 2006-04:77`, Dallin H. Oaks), speakers cited only `Jacob 3:9` ("ye revile no more against them") as an anti-prejudice verse, omitting verses 5 and 8.*
-*\*\*\*In October 2017 (`GC 2017-10:60`), Russell M. Nelson cited the entire block `"2 Nephi 26–33"` in a footnote without quoting `2 Nephi 30:6`; the last direct quotation of `2 Nephi 30:6` in General Conference was Gordon B. Hinckley in October 1997 (`GC 1997-10:67`), using the post-1981 wording `"pure and delightsome"`.*
-
-The numbers tell an unmistakable story:
-
-- **`2 Nephi 5:21`** has been cited **zero times in General Conference for 56 consecutive years** (since April 1970).
-- **`Alma 3:6`** has not been cited in General Conference **since Brigham Young in 1871**.
-- **`3 Nephi 2:15–16`** has not been cited in General Conference **since Orson Pratt in 1878**.
-- **`Mormon 5:15`** has not been cited **since 1956**.
-- In the **October 2026 General Conference**, all of these verses and skin-curse phrases appear **zero times**.
-
-### 2. Full-Text Phrase Timeline Across All 7,695+ Discourses
-
-A full-text regex search across every word of all 7,695 indexed talks plus October 2026 confirms the exact inflection point:
-
-- **`"skin of blackness"`** appears in only **2 talks** across 187 years: Heber C. Kimball (`JD 4:164`, Jan 1857, referring to Ham) and Spencer W. Kimball (`GC 1947-04:144`, Apr 1947, quoting `2 Nephi 5:21`). **Zero occurrences after 1947.**
-- **`"dark skin"`** (or *"dark skins"*) appears in **3 talks** in the entire corpus: Joseph Smith (`TPJS 180`, describing the Apostle Paul's physical complexion), Milton R. Hunter (`GC 1952-04:122`, Cain), and Spencer W. Kimball (`GC 1963-04:63`, Lamanites). **Zero occurrences after 1963.**
-- **`"white and [a] delightsome"`** appears in **17 talks** between 1852 and **April 1970** (`GC 1970-04:136`). **Zero occurrences after 1970.**
-- **`"pure and [a] delightsome"`** appears **zero times before 1981** and **only twice afterward**—both times by Gordon B. Hinckley (`GC 1985-10:53`, `GC 1997-10:67`), following the 1981 textual substitution in `2 Nephi 30:6`.
-
-The institutional arc is linear and driven by external social reality, not new linguistic discoveries:
-
-1. **1978**: The Priesthood Revelation ended the racial ban on Black members.
-2. **1981**: `2 Nephi 30:6` was changed from *"white"* to *"pure"*, though 1981 chapter headings still explicitly summarized the Lamanite *"skin of blackness"* (`2 Nephi 5`) and *"dark, filthy, and loathsome people"* (`Mormon 5`).
-3. **December 2013**: The Church quietly scrubbed those chapter headings and published the *Race and the Priesthood* Gospel Topics essay, declaring: *"Today, the Church disavows the theories advanced in the past that black skin is a sign of divine disfavor or curse... Church leaders today unequivocally condemn all racism, past and present, in any form."*
-4. **January 2020**: Elder Gary E. Stevenson stood before the NAACP in Salt Lake City to disavow a paragraph by Church President Joseph Fielding Smith that had slipped into the printed *Come, Follow Me* manual, declaring *"we disavow any theory advanced that black or dark skin is a sign of a curse."*
-
-The chronology is transparent. The Church did not discover a new translation of `2 Nephi 5:21` in 1981, 2013, or 2020. Rather, as racialized theology became morally and socially indefensible in modern public life, the institution first stopped quoting the verses (after 1970), then altered `2 Nephi 30:6` (1981), then altered the chapter headings and disavowed past teachings (2013), and finally apologized when a past Church President's literal summary of `2 Nephi 5` accidentally appeared in print (2020).
-
----
-
-## Part V: Stress-Testing Contemporary Non-Literal Theories
-
-Into the vacuum left by institutional silence, contemporary Latter-day Saint apologists and commentators have stepped forward with four primary non-literal explanations. Every one of them fails against the primary text.
+Into the vacuum left by institutional retreat, contemporary Latter-day Saint apologists and commentators have stepped forward with four primary non-literal explanations. Every one of them fails against the primary text.
 
 ### 1. The "Hebrew Idiom / Spiritual Darkness" Theory
 
@@ -264,12 +212,13 @@ Proposed by Ethan Sproat in *"Skins as Garments in the Book of Mormon: A Textual
 
 ### 3. The "Curse vs. Mark" Distinction
 
-Popularized by Joseph Fielding Smith (*Answers to Gospel Questions*, Vol. 3) and retained in many apologetic summaries, this view separates the **curse** (spiritual separation from God) from the **mark** (dark skin placed to distinguish the groups and deter intermarriage).
+Popularized by Joseph Fielding Smith (*Answers to Gospel Questions*, Vol. 3) and retained in many apologetic summaries, this view separates the **curse** (spiritual separation from God) from the **mark** (dark skin placed to distinguish the groups and deter intermarriage), arguing that dark skin was only a neutral sign *of* the curse rather than a curse itself.
 
-**Why it fails to rescue non-literalism**:
+**Why it fails**:
 
-- First, this distinction **concedes the core thesis of this essay**: under the curse/mark model, the dark skin is still a **100% literal, physical, divinely imposed change in human skin color** placed upon a people because of rebellion (`2 Nephi 5:21`, `Alma 3:6`) and literally removed in `3 Nephi 2:15`.
-- Second, even this concession no longer satisfies modern institutional sensitivities—which is precisely why the 2013 *Race and the Priesthood* essay and Elder Gary E. Stevenson's January 2020 NAACP address explicitly disavowed the exact paragraph in which Joseph Fielding Smith made that very distinction (*"we disavow any theory advanced that black or dark skin is a sign of a curse"*).
+- First, **the Book of Mormon itself explicitly calls the dark skin and mark a curse.** In `Alma 3:6`, Mormon writes: *"And the skins of the Lamanites were dark, according to the mark which was set upon their fathers, **which was a curse upon them** because of their transgression and their rebellion against their brethren..."* Jacob is just as explicit in `Jacob 3:5`, rebuking the Nephites for hating the Lamanites *"because of their filthiness and **the cursing which hath come upon their skins**."* That same equation runs straight through `2 Nephi 5:21` (*"he had caused the cursing to come upon them... wherefore... the Lord God did cause a skin of blackness to come upon them"*) and `3 Nephi 2:15` (*"their curse was taken from them, and their skin became white like unto the Nephites"*), which is why B. H. Roberts naturally summarized it as *"even the curse of a dark skin."* Trying to quarantine the curse from the skin contradicts the text's own words.
+- Second, even if one grants the distinction, it **concedes the core thesis of this essay**: under the curse/mark model, the dark skin is still a **100% literal, physical, divinely imposed change in human skin color** placed upon a people because of rebellion (`2 Nephi 5:21`, `Alma 3:6`) and literally removed in `3 Nephi 2:15`.
+- Third, even that concession no longer satisfies modern institutional sensitivities—which is precisely why the 2013 *Race and the Priesthood* essay and Elder Gary E. Stevenson's January 2020 NAACP address explicitly disavowed the exact paragraph in which Joseph Fielding Smith made that very distinction (*"we disavow any theory advanced that black or dark skin is a sign of a curse"*).
 
 ### 4. The "Intermarriage with Pre-Existing Dark-Skinned Populations" Theory
 
@@ -301,11 +250,11 @@ The modern claim that these passages were always meant figuratively is a retroac
 
 ## Appendix: Methodology and Primary Sources
 
-Every scriptural comparison, lexical count, citation count, and pre-1980 primary quotation in this essay was extracted programmatically and verified against the local corpora in this repository via [`essays/01-skin-of-blackness/research.py`](research.py) and persisted in [`essays/01-skin-of-blackness/evidence.json`](evidence.json):
+Every scriptural comparison, lexical count, historical edition diff, and pre-1971 primary quotation in this essay was extracted programmatically and verified against the local corpora in this repository via [`essays/01-skin-of-blackness/research.py`](research.py) and persisted in [`essays/01-skin-of-blackness/evidence.json`](evidence.json):
 
 - **LDS Standard Works** (`resources/lds-standard-works/`): Complete JSON editions of the Book of Mormon (6,604 verses), Pearl of Great Price, Old Testament, New Testament, and Doctrine and Covenants.
 - **Book of Mormon Historical Editions** (`resources/bom-historical-editions/editions/`): Complete verse-by-verse text of the `1830`, `1837`, `1840`, `1841`, `1879`, `1920`, `1981`, and `2013` editions.
-- **BYU Scripture Citation Index & General Conference** (`resources/scripture-citation-index/core.53.db`, `content.53.db`, and `resources/general-conference/2026-10.json`): Full citation index and full decompressed text of **7,695 discourses** spanning 1839–April 2026 (*Journal of Discourses*, *Teachings of the Prophet Joseph Smith*, and General Conference), plus the October 2026 General Conference.
+- **BYU Scripture Citation Index** (`resources/scripture-citation-index/core.53.db` and `content.53.db`): Indexed citations and full decompressed texts across the *Journal of Discourses* (1839–1886), *Teachings of the Prophet Joseph Smith*, and General Conference (1942–1970).
 - **Historical LDS Literature** (`resources/lds-historical-literature/clean/`): 71 digitized 19th- and early-20th-century LDS books (~6 million words).
 - **Post-2010 Institutional & Apologetic Sources** (verified externally):
   - *Race and the Priesthood*, Gospel Topics Essays, The Church of Jesus Christ of Latter-day Saints (December 2013).

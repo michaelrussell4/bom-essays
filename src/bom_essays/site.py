@@ -69,7 +69,13 @@ def _flatten_toc(tokens: list[dict[str, Any]]) -> list[TocItem]:
     for tok in tokens:
         level = int(tok.get("level", 2))
         if level in (2, 3):
-            items.append(TocItem(level=level, id=str(tok.get("id", "")), name=str(tok.get("name", ""))))
+            items.append(
+                TocItem(
+                    level=level,
+                    id=str(tok.get("id", "")),
+                    name=html.unescape(str(tok.get("name", ""))),
+                )
+            )
         children = tok.get("children") or []
         if children:
             items.extend(_flatten_toc(children))
@@ -155,6 +161,7 @@ def load_essays(essays_dir: Path | None = None) -> list[EssayEntry]:
 
 _STYLE_CSS = """\
 :root {
+  color-scheme: light;
   --bg: #faf8f3;
   --bg-elevated: #f2eee4;
   --bg-notice: #f4ece6;
@@ -171,6 +178,7 @@ _STYLE_CSS = """\
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #151412;
   --bg-elevated: #1e1c19;
   --bg-notice: #261c1b;
@@ -448,6 +456,41 @@ a:hover { color: var(--accent-hover); }
   line-height: 1.45;
   padding-right: 0.75rem;
   border-right: 1px solid var(--border);
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.toc-sidebar:hover,
+.toc-sidebar:focus-within {
+  scrollbar-color: var(--border) transparent;
+}
+.toc-sidebar::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.toc-sidebar::-webkit-scrollbar-track,
+.table-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+.toc-sidebar::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+.toc-sidebar:hover::-webkit-scrollbar-thumb,
+.toc-sidebar:focus-within::-webkit-scrollbar-thumb {
+  background: var(--border);
+}
+.toc-sidebar::-webkit-scrollbar-thumb:hover,
+.table-wrap::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+.table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.table-wrap::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
 }
 
 .toc-title {
