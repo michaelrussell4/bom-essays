@@ -16,8 +16,29 @@ import urllib.parse
 import markdown
 
 from .corpus import REPO_ROOT
+from .epub import build_essay_epub
 
 DEFAULT_REPO_URL = "https://github.com/michaelrussell4/bom-essays"
+DEFAULT_SITE_ORIGIN = "https://michaelrussell4.github.io"
+
+_ICON_MENU = (
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/>'
+    '<line x1="3" y1="18" x2="21" y2="18"/></svg>'
+)
+_ICON_SHARE = (
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>'
+    '<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'
+)
+_ICON_BOOK = (
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>'
+    '<polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+)
 
 _LEADING_H1_RE = re.compile(r"^\s*#\s+(.+?)\s*(?:\r?\n)+")
 _TABLE_RE = re.compile(r"(<table\b[^>]*>.*?</table>)", re.DOTALL | re.IGNORECASE)
@@ -47,6 +68,7 @@ class EssayEntry:
     tags: tuple[str, ...]
     word_count: int
     reading_minutes: int
+    body_md: str
     body_html: str
     toc_items: tuple[TocItem, ...]
     source_dir: Path
@@ -147,6 +169,7 @@ def load_essays(essays_dir: Path | None = None) -> list[EssayEntry]:
                 tags=tags,
                 word_count=word_count,
                 reading_minutes=reading_minutes,
+                body_md=body_md,
                 body_html=rendered,
                 toc_items=toc_items,
                 source_dir=folder,
@@ -230,7 +253,7 @@ _STYLE_CSS = """\
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 
 body {
   margin: 0;
@@ -239,6 +262,7 @@ body {
   font-family: var(--font-serif);
   font-size: 1.125rem;
   line-height: 1.72;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -271,11 +295,12 @@ a:hover { color: var(--accent-hover); }
 .header-inner {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0.9rem 1.5rem;
+  padding: 0.85rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  position: relative;
 }
 
 .brand {
@@ -286,12 +311,23 @@ a:hover { color: var(--accent-hover); }
   text-transform: uppercase;
   color: var(--ink);
   text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  flex-shrink: 0;
 }
 
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.15rem;
   font-family: var(--font-sans);
   font-size: 0.9rem;
 }
@@ -300,12 +336,19 @@ a:hover { color: var(--accent-hover); }
   color: var(--ink-muted);
   text-decoration: none;
   font-weight: 500;
+  white-space: nowrap;
 }
 .site-nav a:hover, .site-nav a[aria-current="page"] {
   color: var(--ink);
 }
 
-.theme-btn {
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theme-btn, .menu-btn {
   font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 500;
@@ -313,10 +356,17 @@ a:hover { color: var(--accent-hover); }
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 0.35rem 0.7rem;
+  padding: 0.38rem 0.72rem;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   cursor: pointer;
+  white-space: nowrap;
 }
-.theme-btn:hover { border-color: var(--accent); }
+.theme-btn:hover, .menu-btn:hover { border-color: var(--accent); }
+.menu-btn { display: none; padding: 0.38rem 0.55rem; }
 
 .container {
   max-width: 1120px;
@@ -728,10 +778,81 @@ a:hover { color: var(--accent-hover); }
 .card-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.65rem 1.05rem;
   font-family: var(--font-sans);
   font-size: 0.88rem;
   font-weight: 600;
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.15rem;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.85rem;
+  min-height: 38px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+.action-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.action-btn.is-copied {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.action-btn-subtle {
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.essay-end-actions {
+  margin-top: 2.5rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+}
+.essay-end-actions-label {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.essay-end-actions .action-bar {
+  margin-top: 0;
+}
+
+.essay-header, .essay-card, .prose {
+  overflow-wrap: break-word;
+}
+.prose code, .prose a {
+  overflow-wrap: anywhere;
 }
 
 .essay-header {
@@ -994,15 +1115,141 @@ a:hover { color: var(--accent-hover); }
   .toc-mobile { display: block; }
 }
 
+@media (max-width: 760px) {
+  .header-inner {
+    padding: 0.7rem 1rem;
+    gap: 0.65rem;
+  }
+  .brand {
+    font-size: 0.86rem;
+    letter-spacing: 0.03em;
+  }
+  .menu-btn {
+    display: inline-flex;
+  }
+  .site-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.35rem 1rem 0.65rem;
+    z-index: 60;
+  }
+  .site-header.menu-open .site-nav {
+    display: flex;
+  }
+  .site-nav a {
+    padding: 0.68rem 0.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.96rem;
+  }
+  .site-nav a:last-child {
+    border-bottom: none;
+  }
+}
+
 @media (max-width: 720px) {
   .quick-index-list,
   .topic-grid {
     grid-template-columns: 1fr;
   }
+  .index-table-wrap {
+    border: none;
+    overflow: visible;
+  }
+  .index-table thead {
+    display: none;
+  }
+  .index-table,
+  .index-table tbody,
+  .index-table tr,
+  .index-table td {
+    display: block;
+    width: 100%;
+  }
+  .index-table tr {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.95rem 1rem;
+    margin-bottom: 0.85rem;
+  }
+  .index-table td {
+    border-bottom: none;
+    padding: 0.22rem 0;
+  }
+  .index-length br {
+    display: none;
+  }
+  .index-length span::before {
+    content: " · ";
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    font-size: 1.03rem;
+    line-height: 1.68;
+  }
+  .container, .container-narrow {
+    padding: 1.45rem 1rem 3rem;
+  }
+  .hero {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+  }
+  .hero h1, .page-title {
+    font-size: clamp(1.55rem, 6.8vw, 2.1rem);
+    line-height: 1.18;
+  }
+  .hero-lead, .essay-header .subtitle {
+    font-size: 1.05rem;
+  }
+  .ai-notice, .quick-index, .essay-card {
+    padding: 1.1rem 1.05rem;
+  }
+  .essay-card h2 {
+    font-size: 1.35rem;
+  }
+  .essay-header {
+    margin-bottom: 1.4rem;
+    padding-bottom: 1.25rem;
+  }
+  .prose h2 {
+    font-size: 1.26rem;
+    margin: 2rem 0 0.75rem;
+  }
+  .prose h3 {
+    font-size: 1.08rem;
+  }
+  .prose blockquote {
+    padding-left: 0.9rem;
+    font-size: 0.99rem;
+  }
+  .essay-footer-nav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .essay-end-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .action-btn {
+    flex: 1 1 auto;
+  }
 }
 
 @media print {
-  .site-header, .toc-sidebar, .toc-mobile, .reading-progress, .theme-btn, .essay-footer-nav {
+  .site-header, .toc-sidebar, .toc-mobile, .reading-progress, .theme-btn, .menu-btn, .action-bar, .essay-end-actions, .essay-footer-nav {
     display: none !important;
   }
   body { background: #fff; color: #000; font-size: 11pt; }
@@ -1029,6 +1276,88 @@ _MAIN_JS = """\
       updateButton();
     });
   }
+
+  var siteHeader = document.getElementById("site-header");
+  var menuBtn = document.getElementById("menu-toggle");
+  if (siteHeader && menuBtn) {
+    function closeMenu() {
+      siteHeader.classList.remove("menu-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+    menuBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = siteHeader.classList.toggle("menu-open");
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    siteHeader.querySelectorAll(".site-nav a").forEach(function (a) {
+      a.addEventListener("click", closeMenu);
+    });
+    document.addEventListener("click", function (e) {
+      if (siteHeader.classList.contains("menu-open") && !siteHeader.contains(e.target)) {
+        closeMenu();
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeMenu();
+    });
+  }
+
+  function showCopied(btn) {
+    var span = btn.querySelector("span");
+    var orig = span ? span.textContent : btn.textContent;
+    if (btn._copyTimer) clearTimeout(btn._copyTimer);
+    if (span) span.textContent = "Link copied!";
+    else btn.textContent = "Link copied!";
+    btn.classList.add("is-copied");
+    btn._copyTimer = setTimeout(function () {
+      if (span) span.textContent = orig;
+      else btn.textContent = orig;
+      btn.classList.remove("is-copied");
+    }, 2200);
+  }
+  function copyText(text, btn) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showCopied(btn);
+      }).catch(function () {
+        fallbackCopy(text, btn);
+      });
+    } else {
+      fallbackCopy(text, btn);
+    }
+  }
+  function fallbackCopy(text, btn) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showCopied(btn);
+    } catch (e) {}
+  }
+  document.querySelectorAll(".share-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var title = btn.getAttribute("data-share-title") || document.title;
+      var text = btn.getAttribute("data-share-text") || "";
+      var path = btn.getAttribute("data-share-path") || window.location.pathname;
+      var fullUrl = window.location.href;
+      try {
+        fullUrl = new URL(path, window.location.href).href;
+      } catch (e) {}
+      if (navigator.share) {
+        navigator.share({ title: title, text: text, url: fullUrl }).catch(function (err) {
+          if (err && err.name !== "AbortError") copyText(fullUrl, btn);
+        });
+      } else {
+        copyText(fullUrl, btn);
+      }
+    });
+  });
 
   var bar = document.getElementById("reading-progress");
   if (bar) {
@@ -1188,16 +1517,21 @@ def _render_shell(
 </head>
 <body>
   {progress_el}
-  <header class="site-header">
+  <header class="site-header" id="site-header">
     <div class="header-inner">
       <a class="brand" href="{html.escape(home_href)}">Book of Mormon Essays</a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="{html.escape(home_href)}"{nav_home_attr}>Home</a>
-        <a href="{html.escape(index_href)}"{nav_index_attr}>Index</a>
-        <a href="{html.escape(about_href)}"{nav_about_attr}>About &amp; AI Disclosure</a>
-        <a href="{html.escape(repo_url)}" target="_blank" rel="noopener">GitHub</a>
-        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">Dark mode</button>
-      </nav>
+      <div class="header-right">
+        <nav class="site-nav" id="site-nav" aria-label="Primary">
+          <a href="{html.escape(home_href)}"{nav_home_attr}>Home</a>
+          <a href="{html.escape(index_href)}"{nav_index_attr}>Index</a>
+          <a href="{html.escape(about_href)}"{nav_about_attr} title="About &amp; AI Disclosure">About</a>
+          <a href="{html.escape(repo_url)}" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+        <div class="header-actions">
+          <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">Dark mode</button>
+          <button class="menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation menu">{_ICON_MENU}</button>
+        </div>
+      </div>
     </div>
   </header>
   {body_html}
@@ -1219,6 +1553,7 @@ def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
     cards: list[str] = []
     for e in essays:
         essay_href = _url(base_url, f"/essays/{e.slug}/")
+        epub_href = _url(base_url, f"/essays/{e.slug}/{e.slug}.epub")
         quick_items.append(
             f'<li><span class="qi-num">{e.number:02d}</span>'
             f'<a href="{html.escape(essay_href)}">{html.escape(e.title)}</a>'
@@ -1230,6 +1565,8 @@ def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
         )
         links: list[str] = [
             f'<a href="{html.escape(essay_href)}">Read Essay &rarr;</a>',
+            f'<a href="{html.escape(epub_href)}" download="{html.escape(e.slug)}.epub" title="Download EPUB for Kindle or e-reader">EPUB</a>',
+            f'<button type="button" class="link-btn share-btn" data-share-title="{html.escape(e.title)}" data-share-text="{html.escape(e.subtitle or e.summary)}" data-share-path="{html.escape(essay_href)}">Share</button>',
             f'<a href="{html.escape(f"{repo_url}/blob/main/essays/{e.slug}/essay.md")}" target="_blank" rel="noopener">Markdown Source</a>',
         ]
         date_part = f"<span>{html.escape(e.date)}</span>" if e.date else ""
@@ -1340,7 +1677,7 @@ def _render_index_page(essays: list[EssayEntry], base_url: str, repo_url: str) -
 
   <section aria-label="Searchable Essay Index">
     {_render_filter_bar(essays)}
-    <div class="table-wrap">
+    <div class="table-wrap index-table-wrap">
       <table class="index-table">
         <thead>
           <tr>
@@ -1392,6 +1729,8 @@ def _render_essay_page(
         for item in essay.toc_items
     )
     index_href = _url(base_url, "/essays/")
+    essay_href = _url(base_url, f"/essays/{essay.slug}/")
+    epub_href = _url(base_url, f"/essays/{essay.slug}/{essay.slug}.epub")
     tags_html = "".join(
         f'<a class="tag tag-link" href="{html.escape(f"{index_href}?tag={urllib.parse.quote_plus(t)}")}">{html.escape(t)}</a>'
         for t in essay.tags
@@ -1399,9 +1738,17 @@ def _render_essay_page(
     subtitle_html = f'<p class="subtitle">{html.escape(essay.subtitle)}</p>' if essay.subtitle else ""
     date_part = f"<span>{html.escape(essay.date)}</span>" if essay.date else ""
 
-    source_links: list[str] = [
-        f'<a href="{html.escape(f"{repo_url}/blob/main/essays/{essay.slug}/essay.md")}" target="_blank" rel="noopener">Markdown Source</a>'
-    ]
+    md_href = f"{repo_url}/blob/main/essays/{essay.slug}/essay.md"
+    share_attrs = (
+        f'data-share-title="{html.escape(essay.title)}" '
+        f'data-share-text="{html.escape(essay.subtitle or essay.summary)}" '
+        f'data-share-path="{html.escape(essay_href)}"'
+    )
+    action_bar_html = f"""<div class="action-bar">
+      <button type="button" class="action-btn share-btn" {share_attrs}>{_ICON_SHARE}<span>Share</span></button>
+      <a class="action-btn" href="{html.escape(epub_href)}" download="{html.escape(essay.slug)}.epub" title="Download EPUB for Kindle, Apple Books, or Kobo">{_ICON_BOOK}<span>Download EPUB</span></a>
+      <a class="action-btn action-btn-subtle" href="{html.escape(md_href)}" target="_blank" rel="noopener">Markdown</a>
+    </div>"""
 
     prev_html = (
         f'<a href="{html.escape(_url(base_url, f"/essays/{prev_essay.slug}/"))}">&larr; Essay {prev_essay.number:02d}: {html.escape(prev_essay.title)}</a>'
@@ -1424,7 +1771,7 @@ def _render_essay_page(
     <h1 class="page-title">{html.escape(essay.title)}</h1>
     {subtitle_html}
     <div class="tag-row">{tags_html}</div>
-    <div class="card-actions">{" &middot; ".join(source_links)}</div>
+    {action_bar_html}
   </header>
 
   <details class="toc-mobile">
@@ -1439,6 +1786,13 @@ def _render_essay_page(
     </aside>
     <article class="prose">
       {essay.body_html}
+      <aside class="essay-end-actions" aria-label="Share or download essay">
+        <span class="essay-end-actions-label">Read offline or share this essay:</span>
+        <div class="action-bar">
+          <button type="button" class="action-btn share-btn" {share_attrs}>{_ICON_SHARE}<span>Share Essay</span></button>
+          <a class="action-btn" href="{html.escape(epub_href)}" download="{html.escape(essay.slug)}.epub" title="Download EPUB for Kindle, Apple Books, or Kobo">{_ICON_BOOK}<span>Download EPUB (Kindle)</span></a>
+        </div>
+      </aside>
       <nav class="essay-footer-nav" aria-label="Essay navigation">
         <span>{prev_html}</span>
         <span><a href="{html.escape(index_href)}">Essay Index</a></span>
@@ -1507,6 +1861,7 @@ def build_site(
     base_url: str = "",
     repo_url: str = DEFAULT_REPO_URL,
     essays_dir: Path | None = None,
+    site_origin: str = DEFAULT_SITE_ORIGIN,
 ) -> Path:
     """Build the complete static site into out_dir and return the output path."""
     target = (out_dir or (REPO_ROOT / "dist")).resolve()
@@ -1538,6 +1893,19 @@ def build_site(
         (essay_out / "index.html").write_text(
             _render_essay_page(essay, prev_e, next_e, norm_base, repo_url),
             encoding="utf-8",
+        )
+        canonical_url = f"{site_origin.rstrip('/')}{_url(norm_base, f'/essays/{essay.slug}/')}"
+        build_essay_epub(
+            essay_number=essay.number,
+            slug=essay.slug,
+            title=essay.title,
+            subtitle=essay.subtitle,
+            date=essay.date,
+            summary=essay.summary,
+            tags=essay.tags,
+            body_md=essay.body_md,
+            out_path=essay_out / f"{essay.slug}.epub",
+            canonical_url=canonical_url,
         )
 
     return target
