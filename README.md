@@ -48,3 +48,14 @@ Pushing to `main` triggers [`.github/workflows/deploy.yml`](.github/workflows/de
      uv run python essays/01-skin-of-blackness/research.py
      uv run python essays/01-skin-of-blackness/research.py --verify
      ```
+
+2. **[Work and Glory Is Not Purpose: Why Moses 1:39 Describes What God Does—Not Why He Does It](essays/02-work-and-glory-not-purpose/essay.md)**
+   - Live essay: [https://michaelrussell4.github.io/bom-essays/essays/02-work-and-glory-not-purpose/](https://michaelrussell4.github.io/bom-essays/essays/02-work-and-glory-not-purpose/)
+   - Metadata: [`essays/02-work-and-glory-not-purpose/meta.json`](essays/02-work-and-glory-not-purpose/meta.json)
+   - Reproducible extraction & verification script: [`essays/02-work-and-glory-not-purpose/research.py`](essays/02-work-and-glory-not-purpose/research.py)
+   - Verified primary-source dataset: [`essays/02-work-and-glory-not-purpose/evidence.json`](essays/02-work-and-glory-not-purpose/evidence.json)
+   - Reproduce & verify locally (requires `resources/`):
+     ```bash
+     uv run python essays/02-work-and-glory-not-purpose/research.py
+     uv run python essays/02-work-and-glory-not-purpose/research.py --verify
+     ```
