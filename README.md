@@ -70,3 +70,14 @@ Pushing to `main` triggers [`.github/workflows/deploy.yml`](.github/workflows/de
      uv run python essays/03-weak-things-become-strong/research.py
      uv run python essays/03-weak-things-become-strong/research.py --verify
      ```
+
+4. **[When All Things Must Fail: Reading Moroni 7:46 Through Mormon's Own Loss of Faith and Hope](essays/04-when-all-things-fail/essay.md)**
+   - Live essay: [https://michaelrussell4.github.io/bom-essays/essays/04-when-all-things-fail/](https://michaelrussell4.github.io/bom-essays/essays/04-when-all-things-fail/)
+   - Metadata: [`essays/04-when-all-things-fail/meta.json`](essays/04-when-all-things-fail/meta.json)
+   - Reproducible extraction & verification script: [`essays/04-when-all-things-fail/research.py`](essays/04-when-all-things-fail/research.py)
+   - Verified primary-source dataset: [`essays/04-when-all-things-fail/evidence.json`](essays/04-when-all-things-fail/evidence.json)
+   - Reproduce & verify locally (requires `resources/`):
+     ```bash
+     uv run python essays/04-when-all-things-fail/research.py
+     uv run python essays/04-when-all-things-fail/research.py --verify
+     ```
