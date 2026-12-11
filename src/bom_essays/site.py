@@ -7,9 +7,11 @@ import json
 import math
 import re
 import shutil
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+import urllib.parse
 
 import markdown
 
@@ -153,6 +155,45 @@ def load_essays(essays_dir: Path | None = None) -> list[EssayEntry]:
 
     entries.sort(key=lambda e: (e.number, e.slug))
     return entries
+
+
+def _all_tags(essays: list[EssayEntry]) -> list[tuple[str, int]]:
+    """Return all unique tags with counts sorted alphabetically."""
+    counts = Counter(t for e in essays for t in e.tags)
+    return sorted(counts.items(), key=lambda kv: (kv[0].lower(), kv[0]))
+
+
+def _recurring_tags(essays: list[EssayEntry], min_count: int = 2) -> list[tuple[str, int]]:
+    """Return (tag, count) pairs appearing in at least min_count essays."""
+    counts = Counter(t for e in essays for t in e.tags)
+    return sorted(
+        ((tag, count) for tag, count in counts.items() if count >= min_count),
+        key=lambda kv: (-kv[1], kv[0].lower()),
+    )
+
+
+def _filter_attrs(e: EssayEntry) -> str:
+    search_blob = f"{e.number:02d} {e.number} {e.title} {e.subtitle} {e.summary} {' '.join(e.tags)}".lower()
+    tags_blob = f"|{'|'.join(t.lower() for t in e.tags)}|"
+    return f'data-filter-item data-search="{html.escape(search_blob)}" data-tags="{html.escape(tags_blob)}"'
+
+
+def _render_filter_bar(essays: list[EssayEntry], noun: str = "essays") -> str:
+    total = len(essays)
+    pills = [f'<button type="button" class="filter-pill active" data-tag-filter="">All ({total})</button>']
+    for tag, count in _recurring_tags(essays):
+        pills.append(
+            f'<button type="button" class="filter-pill" data-tag-filter="{html.escape(tag.lower())}">{html.escape(tag)} ({count})</button>'
+        )
+    return f"""<div class="filter-bar">
+    <div class="search-row">
+      <input type="search" id="essay-search" class="search-input" placeholder="Search essays by title, scripture, or topic..." aria-label="Search essays">
+    </div>
+    <div class="filter-pills" role="group" aria-label="Filter essays by topic">
+      {"".join(pills)}
+    </div>
+    <p class="filter-count" id="filter-count">Showing {total} of {total} {html.escape(noun)}</p>
+  </div>"""
 
 
 _STYLE_CSS = """\
@@ -410,6 +451,279 @@ a:hover { color: var(--accent-hover); }
   padding: 0.15rem 0.55rem;
   border-radius: 4px;
 }
+
+.tag-btn, .tag-link {
+  display: inline-block;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+.tag-btn:hover, .tag-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.quick-index {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow);
+}
+.quick-index-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.9rem;
+}
+.quick-index-head h2 {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin: 0;
+}
+.quick-index-head a {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.quick-index-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+}
+.quick-index-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.quick-index-list a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.quick-index-list a:hover { color: var(--accent); }
+.qi-num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+.qi-meta {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  flex: 0 0 auto;
+}
+
+.filter-bar {
+  margin-bottom: 1.5rem;
+}
+.search-row {
+  margin-bottom: 0.75rem;
+}
+.search-input {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  outline: none;
+}
+.search-input:focus {
+  border-color: var(--accent);
+}
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+.filter-pill {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+.filter-pill:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.filter-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.filter-count {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.empty-state {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin: 1rem 0 0;
+}
+.link-btn {
+  font-family: var(--font-sans);
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.index-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.index-table th, .index-table td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.index-table thead th {
+  background: var(--bg-elevated);
+  font-weight: 700;
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+.index-table tbody tr:last-child td { border-bottom: none; }
+.index-title {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.index-title:hover { color: var(--accent); }
+.index-sub {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-top: 0.2rem;
+}
+.index-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.index-length {
+  white-space: nowrap;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.topic-directory {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+.topic-directory h2 {
+  font-family: var(--font-sans);
+  font-size: 1.3rem;
+  margin: 0 0 1.25rem;
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+.topic-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem 1.25rem;
+}
+.topic-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+.topic-card h3 {
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  margin: 0;
+}
+.topic-count {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+}
+.topic-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+}
+.topic-list li {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.topic-list li:last-child { margin-bottom: 0; }
+.topic-list a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.topic-list a:hover { color: var(--accent); }
+
+.all-tags-block h3 {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin: 0 0 0.75rem;
+}
+
+[hidden] { display: none !important; }
 
 .card-actions {
   display: flex;
@@ -680,6 +994,13 @@ a:hover { color: var(--accent-hover); }
   .toc-mobile { display: block; }
 }
 
+@media (max-width: 720px) {
+  .quick-index-list,
+  .topic-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media print {
   .site-header, .toc-sidebar, .toc-mobile, .reading-progress, .theme-btn, .essay-footer-nav {
     display: none !important;
@@ -743,6 +1064,81 @@ _MAIN_JS = """\
     }, { rootMargin: "-15% 0px -75% 0px" });
     targets.forEach(function (el) { observer.observe(el); });
   }
+
+  var searchInput = document.getElementById("essay-search");
+  var filterItems = Array.prototype.slice.call(document.querySelectorAll("[data-filter-item]"));
+  var filterPills = Array.prototype.slice.call(document.querySelectorAll(".filter-pill[data-tag-filter]"));
+  var tagClicks = Array.prototype.slice.call(document.querySelectorAll("[data-tag-click]"));
+  var filterCount = document.getElementById("filter-count");
+  var filterEmpty = document.getElementById("filter-empty");
+  var filterReset = document.getElementById("filter-reset");
+  if (filterItems.length) {
+    var activeTag = "";
+    function applyFilters() {
+      var q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+      var visible = 0;
+      filterItems.forEach(function (item) {
+        var text = item.getAttribute("data-search") || "";
+        var tags = item.getAttribute("data-tags") || "";
+        var matchSearch = !q || text.indexOf(q) !== -1;
+        var matchTag = !activeTag || tags.indexOf("|" + activeTag + "|") !== -1;
+        var show = matchSearch && matchTag;
+        item.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (filterCount) {
+        filterCount.textContent = "Showing " + visible + " of " + filterItems.length + " essays";
+      }
+      if (filterEmpty) {
+        filterEmpty.hidden = visible > 0;
+      }
+    }
+    function setTag(tagVal, updateUrl) {
+      activeTag = (tagVal || "").toLowerCase();
+      filterPills.forEach(function (p) {
+        var pTag = (p.getAttribute("data-tag-filter") || "").toLowerCase();
+        p.classList.toggle("active", pTag === activeTag);
+      });
+      if (updateUrl && window.history && window.history.replaceState) {
+        try {
+          var url = new URL(window.location.href);
+          if (activeTag) url.searchParams.set("tag", activeTag);
+          else url.searchParams.delete("tag");
+          window.history.replaceState(null, "", url.toString());
+        } catch (e) {}
+      }
+      applyFilters();
+    }
+    if (searchInput) {
+      searchInput.addEventListener("input", applyFilters);
+    }
+    filterPills.forEach(function (p) {
+      p.addEventListener("click", function () {
+        var target = (p.getAttribute("data-tag-filter") || "").toLowerCase();
+        setTag(target === activeTag && target !== "" ? "" : target, true);
+      });
+    });
+    tagClicks.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = (btn.getAttribute("data-tag-click") || "").toLowerCase();
+        var shouldScroll = Boolean(btn.closest(".topic-directory"));
+        setTag(target, true);
+        if (shouldScroll && searchInput) {
+          searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    });
+    if (filterReset) {
+      filterReset.addEventListener("click", function () {
+        if (searchInput) searchInput.value = "";
+        setTag("", true);
+      });
+    }
+    try {
+      var initialTag = new URLSearchParams(window.location.search).get("tag");
+      if (initialTag) setTag(initialTag, false);
+    } catch (e) {}
+  }
 })();
 """
 
@@ -760,10 +1156,12 @@ def _render_shell(
     style_href = _url(base_url, "/assets/style.css")
     script_src = _url(base_url, "/assets/main.js")
     home_href = _url(base_url, "/")
+    index_href = _url(base_url, "/essays/")
     about_href = _url(base_url, "/about/")
     progress_el = '<div class="reading-progress" id="reading-progress" aria-hidden="true"></div>' if include_progress else ""
 
-    nav_essays_attr = ' aria-current="page"' if active_nav == "essays" else ""
+    nav_home_attr = ' aria-current="page"' if active_nav == "home" else ""
+    nav_index_attr = ' aria-current="page"' if active_nav == "index" else ""
     nav_about_attr = ' aria-current="page"' if active_nav == "about" else ""
 
     return f"""<!DOCTYPE html>
@@ -794,7 +1192,8 @@ def _render_shell(
     <div class="header-inner">
       <a class="brand" href="{html.escape(home_href)}">Book of Mormon Essays</a>
       <nav class="site-nav" aria-label="Primary">
-        <a href="{html.escape(home_href)}"{nav_essays_attr}>Essays</a>
+        <a href="{html.escape(home_href)}"{nav_home_attr}>Home</a>
+        <a href="{html.escape(index_href)}"{nav_index_attr}>Index</a>
         <a href="{html.escape(about_href)}"{nav_about_attr}>About &amp; AI Disclosure</a>
         <a href="{html.escape(repo_url)}" target="_blank" rel="noopener">GitHub</a>
         <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">Dark mode</button>
@@ -815,10 +1214,20 @@ def _render_shell(
 
 
 def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
+    index_href = _url(base_url, "/essays/")
+    quick_items: list[str] = []
     cards: list[str] = []
     for e in essays:
         essay_href = _url(base_url, f"/essays/{e.slug}/")
-        tags_html = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in e.tags)
+        quick_items.append(
+            f'<li><span class="qi-num">{e.number:02d}</span>'
+            f'<a href="{html.escape(essay_href)}">{html.escape(e.title)}</a>'
+            f'<span class="qi-meta">{e.reading_minutes} min</span></li>'
+        )
+        tags_html = "".join(
+            f'<button type="button" class="tag tag-btn" data-tag-click="{html.escape(t.lower())}">{html.escape(t)}</button>'
+            for t in e.tags
+        )
         links: list[str] = [
             f'<a href="{html.escape(essay_href)}">Read Essay &rarr;</a>',
             f'<a href="{html.escape(f"{repo_url}/blob/main/essays/{e.slug}/essay.md")}" target="_blank" rel="noopener">Markdown Source</a>',
@@ -826,7 +1235,7 @@ def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
         date_part = f"<span>{html.escape(e.date)}</span>" if e.date else ""
         subtitle_part = f'<p class="essay-subtitle">{html.escape(e.subtitle)}</p>' if e.subtitle else ""
         cards.append(
-            f"""<article class="essay-card">
+            f"""<article class="essay-card" {_filter_attrs(e)}>
   <div class="essay-meta-row">
     <span class="badge-num">Essay {e.number:02d}</span>
     {date_part}
@@ -840,6 +1249,16 @@ def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
 </article>"""
         )
 
+    quick_index_html = f"""  <section class="quick-index" aria-label="Quick Index">
+    <div class="quick-index-head">
+      <h2>Quick Index</h2>
+      <a href="{html.escape(index_href)}">Full Index &amp; Topics &rarr;</a>
+    </div>
+    <ol class="quick-index-list">
+      {"".join(quick_items)}
+    </ol>
+  </section>""" if essays else ""
+
     body = f"""<main class="container">
   <section class="hero">
     <p class="eyebrow">Primary-Source Research &amp; Textual Analysis</p>
@@ -849,10 +1268,13 @@ def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
   <aside class="ai-notice" aria-label="AI authorship disclosure">
     <p><strong>AI Authorship &amp; Transparency Notice:</strong> This project utilizes AI to research local primary-source corpora, draft the essays, and build the Python toolkit and static site under the repository owner's direction. The project owner does not claim full personal credit for the writing or code.</p>
   </aside>
+{quick_index_html}
   <section aria-label="Published Essays">
+    {_render_filter_bar(essays)}
     <div class="essay-list">
       {"".join(cards) if cards else '<p>No essays published yet.</p>'}
     </div>
+    <p class="empty-state" id="filter-empty" hidden>No essays match that filter. <button type="button" class="link-btn" id="filter-reset">Reset filters</button></p>
   </section>
 </main>"""
 
@@ -861,7 +1283,99 @@ def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
         description="AI-assisted, primary-source essays examining Book of Mormon texts, historical editions, and Latter-day Saint discourse.",
         base_url=base_url,
         repo_url=repo_url,
-        active_nav="essays",
+        active_nav="home",
+        body_html=body,
+    )
+
+
+def _render_index_page(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
+    total_words = sum(e.word_count for e in essays)
+    total_minutes = sum(e.reading_minutes for e in essays)
+
+    rows: list[str] = []
+    for e in essays:
+        essay_href = _url(base_url, f"/essays/{e.slug}/")
+        subtitle_html = f'<div class="index-sub">{html.escape(e.subtitle)}</div>' if e.subtitle else ""
+        tags_html = "".join(
+            f'<button type="button" class="tag tag-btn" data-tag-click="{html.escape(t.lower())}">{html.escape(t)}</button>'
+            for t in e.tags
+        )
+        rows.append(
+            f"""<tr {_filter_attrs(e)}>
+  <td><span class="qi-num">{e.number:02d}</span></td>
+  <td><a class="index-title" href="{html.escape(essay_href)}">{html.escape(e.title)}</a>{subtitle_html}</td>
+  <td><div class="index-topics">{tags_html}</div></td>
+  <td class="index-length">{e.reading_minutes} min<br><span>{e.word_count:,} words</span></td>
+</tr>"""
+        )
+
+    topic_cards: list[str] = []
+    for tag, count in _recurring_tags(essays):
+        matching = [e for e in essays if tag in e.tags]
+        items_html = "".join(
+            f'<li><span class="qi-num">{e.number:02d}</span><a href="{html.escape(_url(base_url, f"/essays/{e.slug}/"))}">{html.escape(e.title)}</a></li>'
+            for e in matching
+        )
+        topic_cards.append(
+            f"""<article class="topic-card">
+  <div class="topic-card-head">
+    <h3>{html.escape(tag)}</h3>
+    <span class="topic-count">{count} essays</span>
+  </div>
+  <ul class="topic-list">{items_html}</ul>
+</article>"""
+        )
+
+    all_tags_html = "".join(
+        f'<button type="button" class="tag tag-btn" data-tag-click="{html.escape(tag.lower())}">{html.escape(tag)} ({count})</button>'
+        for tag, count in _all_tags(essays)
+    )
+
+    body = f"""<main class="container">
+  <header class="essay-header">
+    <p class="eyebrow">Archive Directory</p>
+    <h1 class="page-title">Essay Index</h1>
+    <p class="subtitle">{len(essays)} essays &middot; {total_words:,} total words &middot; ~{total_minutes} min total reading time</p>
+  </header>
+
+  <section aria-label="Searchable Essay Index">
+    {_render_filter_bar(essays)}
+    <div class="table-wrap">
+      <table class="index-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Essay</th>
+            <th>Topics</th>
+            <th>Length</th>
+          </tr>
+        </thead>
+        <tbody>
+          {"".join(rows)}
+        </tbody>
+      </table>
+    </div>
+    <p class="empty-state" id="filter-empty" hidden>No essays match that filter. <button type="button" class="link-btn" id="filter-reset">Reset filters</button></p>
+  </section>
+
+  <section class="topic-directory" aria-label="Browse by Topic">
+    <h2>Browse by Topic</h2>
+    <div class="topic-grid">
+      {"".join(topic_cards)}
+    </div>
+    <div class="all-tags-block">
+      <h3>All Tags</h3>
+      <div class="tag-row">{all_tags_html}</div>
+    </div>
+  </section>
+</main>"""
+
+    return _render_shell(
+        title="Essay Index — Book of Mormon Essays",
+        description="Complete chronological and topic-indexed directory of published essays.",
+        base_url=base_url,
+        repo_url=repo_url,
+        active_nav="index",
         body_html=body,
     )
 
@@ -877,7 +1391,11 @@ def _render_essay_page(
         f'<li class="toc-h{item.level}"><a href="#{html.escape(item.id)}">{html.escape(item.name)}</a></li>'
         for item in essay.toc_items
     )
-    tags_html = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in essay.tags)
+    index_href = _url(base_url, "/essays/")
+    tags_html = "".join(
+        f'<a class="tag tag-link" href="{html.escape(f"{index_href}?tag={urllib.parse.quote_plus(t)}")}">{html.escape(t)}</a>'
+        for t in essay.tags
+    )
     subtitle_html = f'<p class="subtitle">{html.escape(essay.subtitle)}</p>' if essay.subtitle else ""
     date_part = f"<span>{html.escape(essay.date)}</span>" if essay.date else ""
 
@@ -923,6 +1441,7 @@ def _render_essay_page(
       {essay.body_html}
       <nav class="essay-footer-nav" aria-label="Essay navigation">
         <span>{prev_html}</span>
+        <span><a href="{html.escape(index_href)}">Essay Index</a></span>
         <span>{next_html}</span>
       </nav>
     </article>
@@ -934,7 +1453,7 @@ def _render_essay_page(
         description=essay.summary or essay.subtitle or essay.title,
         base_url=base_url,
         repo_url=repo_url,
-        active_nav="essays",
+        active_nav="index",
         body_html=body,
         include_progress=True,
     )
@@ -997,12 +1516,16 @@ def build_site(
     if target.exists():
         shutil.rmtree(target)
     (target / "assets").mkdir(parents=True, exist_ok=True)
+    (target / "essays").mkdir(parents=True, exist_ok=True)
     (target / "about").mkdir(parents=True, exist_ok=True)
 
     (target / ".nojekyll").write_text("", encoding="utf-8")
     (target / "assets" / "style.css").write_text(_STYLE_CSS, encoding="utf-8")
     (target / "assets" / "main.js").write_text(_MAIN_JS, encoding="utf-8")
     (target / "index.html").write_text(_render_home(essays, norm_base, repo_url), encoding="utf-8")
+    (target / "essays" / "index.html").write_text(
+        _render_index_page(essays, norm_base, repo_url), encoding="utf-8"
+    )
     (target / "about" / "index.html").write_text(
         _render_about(norm_base, repo_url, len(essays)), encoding="utf-8"
     )

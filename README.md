@@ -38,6 +38,8 @@ Pushing to `main` triggers [`.github/workflows/deploy.yml`](.github/workflows/de
 
 ## Essays
 
+Browse the searchable **[Essay Index](https://michaelrussell4.github.io/bom-essays/essays/)** (filter by topic, scripture, or keyword).
+
 1. **[The Skin of Blackness: Textual Proof, Prophetic Consensus, and the Modern Retreat from a Literal Book of Mormon Curse](essays/01-skin-of-blackness/essay.md)** — [Read on Site](https://michaelrussell4.github.io/bom-essays/essays/01-skin-of-blackness/)
 2. **[Work and Glory Is Not Purpose: Why Moses 1:39 Describes What God Does—Not Why He Does It](essays/02-work-and-glory-not-purpose/essay.md)** — [Read on Site](https://michaelrussell4.github.io/bom-essays/essays/02-work-and-glory-not-purpose/)
 3. **[Weak Things Made Strong: Why Ether 12:27 Is About God Working Through Weakness—Not Turning Your Flaws Into Personal Strengths](essays/03-weak-things-become-strong/essay.md)** — [Read on Site](https://michaelrussell4.github.io/bom-essays/essays/03-weak-things-become-strong/)
