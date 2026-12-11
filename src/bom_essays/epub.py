@@ -329,7 +329,7 @@ def build_essay_epub(
     {xhtml_body}
   </article>
   <footer class="colophon">
-    <p><strong>AI Transparency:</strong> Researched and drafted with AI assistance against local primary-source corpora under the repository owner&#x27;s direction.</p>
+    <p><strong>AI Transparency:</strong> Researched and drafted with AI assistance against primary-source texts under the repository owner&#x27;s direction.</p>
     <p>Online edition: <a href="{xml_escape(canonical_url)}">{xml_escape(canonical_url)}</a></p>
   </footer>
 </body>

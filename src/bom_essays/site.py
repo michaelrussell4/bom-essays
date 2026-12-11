@@ -1603,7 +1603,7 @@ def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
     <p class="hero-lead">Evidence-focused essays auditing Book of Mormon texts, eight historical editions (1830&ndash;2013), and nearly two centuries of Latter-day Saint sermons and literature.</p>
   </section>
   <aside class="ai-notice" aria-label="AI authorship disclosure">
-    <p><strong>AI Authorship &amp; Transparency Notice:</strong> This project utilizes AI to research local primary-source corpora, draft the essays, and build the Python toolkit and static site under the repository owner's direction. The project owner does not claim full personal credit for the writing or code.</p>
+    <p><strong>AI Authorship &amp; Transparency Notice:</strong> This project utilizes AI to research primary-source texts, draft the essays, and build the Python toolkit and static site under the repository owner's direction. The project owner does not claim full personal credit for the writing or code.</p>
   </aside>
 {quick_index_html}
   <section aria-label="Published Essays">
@@ -1834,13 +1834,13 @@ def _render_about(base_url: str, repo_url: str, essay_count: int) -> str:
     <h2>Purpose</h2>
     <p><em>Book of Mormon Essays</em> is a public archive of long-form, evidence-driven essays examining Book of Mormon texts, textual evolution across historical printings, and Latter-day Saint sermon history. All quotes, historical edition comparisons, and citation counts are queried directly from primary-source corpora.</p>
 
-    <h2>Primary-Source Corpora</h2>
-    <p>The local Python research toolkit queries an offline corpus (stored locally in <code>resources/</code> and omitted from GitHub due to file size limits):</p>
+    <h2>Primary Sources</h2>
+    <p>Every quotation, edition comparison, and citation metric is verified against publicly identifiable primary-source works:</p>
     <ul>
-      <li><strong>LDS Standard Works:</strong> Complete JSON texts of the Book of Mormon (6,604 verses), Doctrine and Covenants, Pearl of Great Price, Old Testament, and New Testament.</li>
-      <li><strong>Eight Book of Mormon Historical Editions:</strong> Digitized verse-by-verse text of the 1830, 1837, 1840, 1841, 1879, 1920, 1981, and 2013 editions.</li>
-      <li><strong>BYU Scripture Citation Index &amp; General Conference:</strong> 7,695 indexed talks and 126,100 scripture citations spanning the <em>Journal of Discourses</em> (1839&ndash;1886), <em>Teachings of the Prophet Joseph Smith</em>, General Conference (1942&ndash;April 2026), and October 2026 General Conference.</li>
-      <li><strong>Historical LDS Literature:</strong> 71 digitized 19th- and early-20th-century Latter-day Saint volumes (~6 million words).</li>
+      <li><strong>LDS Standard Works:</strong> Book of Mormon, Doctrine and Covenants, Pearl of Great Price, Old Testament, and New Testament.</li>
+      <li><strong>Eight Book of Mormon Historical Editions:</strong> Verse-by-verse texts of the 1830, 1837, 1840, 1841, 1879, 1920, 1981, and 2013 editions.</li>
+      <li><strong>BYU Scripture Citation Index &amp; General Conference:</strong> Indexed scripture citations and full texts across the <em>Journal of Discourses</em> (1839&ndash;1886), <em>Teachings of the Prophet Joseph Smith</em>, and General Conference addresses (1942&ndash;October 2026).</li>
+      <li><strong>Historical Latter-day Saint Literature:</strong> 19th- and early-20th-century Latter-day Saint books and periodicals.</li>
     </ul>
 
     <h2>Publishing &amp; Deployment</h2>

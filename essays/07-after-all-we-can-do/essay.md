@@ -15,7 +15,7 @@ Testing every `"after all"` in the Book of Mormon settles the grammar fast—the
 | `Alma 10:5` | `"Nevertheless, after all this, I never have known..."` | Concessive (paired with **`Nevertheless`**). |
 | `3 Nephi 16:9` | `"after all this ... then will I remember my covenant"` | Strictly temporal (`subsequent to`). |
 
-Five of the other seven are flatly sequential (`following`); the only two concessive uses require **`"even"`** (`Mosiah 3:9`) or **`"Nevertheless"`** (`Alma 10:5`) plus a past demonstrative (`"all this"`), never a capability clause. As President Dieter F. Uchtdorf rightly noted, `"after"` does not mean `"because"` (`GC 2015-04:107`)—nor does it mean `"in spite of."`
+Five of the other seven are flatly sequential (`following`); the only two concessive uses require **`"even"`** (`Mosiah 3:9`) or **`"Nevertheless"`** (`Alma 10:5`) plus a past demonstrative (`"all this"`), never a capability clause. As President Dieter F. Uchtdorf rightly noted, `"after"` does not mean `"because"` (*"The Gift of Grace,"* April 2015 General Conference)—nor does it mean `"in spite of."`
 
 So what *does* Nephi mean by **`"all we can do"`**? Outside `2 Nephi 25:23`, `"all [that] we can/could do"` appears **only once** in the Book of Mormon—on the lips of the Anti-Nephi-Lehi king:
 
@@ -23,4 +23,4 @@ So what *does* Nephi mean by **`"all we can do"`**? Outside `2 Nephi 25:23`, `"a
 
 Not *"achieving perfection."* Because they were `"the most lost of all mankind"`, **`"all that we could do"`** was **`"to repent"`** and cry for mercy `"through the merits of his Son"` (`24:10–11`). Nephi names the exact same human part in the first half of `2 Nephi 25:23` (`"to believe in Christ, and to be reconciled to God"`), and Jacob repeats it verbatim in `2 Nephi 10:24`: **`"after ye are reconciled unto God, that it is only in and through the grace of God that ye are saved."`**
 
-In the General Conference index (`core.53.db`), `2 Nephi 25:23` is cited **73** times and `Alma 24:11` **7** times—co-cited **once** (`GC 1998-04:55`, Dallin H. Oaks: *"what is 'all we can do'? It surely includes repentance (see Alma 24:11)..."*). Paired together, both extremes collapse: repentance and reconciliation are everything we can bring to the table; salvation is everything Christ brings.
+In the BYU Scripture Citation Index, `2 Nephi 25:23` is cited **73** times and `Alma 24:11` **7** times—co-cited **once** (Elder Dallin H. Oaks, *"Have You Been Saved?,"* April 1998 General Conference: *"what is 'all we can do'? It surely includes repentance (see Alma 24:11)..."*). Paired together, both extremes collapse: repentance and reconciliation are everything we can bring to the table; salvation is everything Christ brings.

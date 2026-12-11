@@ -1,6 +1,6 @@
 # Weak Things Made Strong: Why Ether 12:27 Is About God Working Through Weakness—Not Turning Your Flaws Into Personal Strengths
 
-*"Our greatest weaknesses can become our greatest strengths"* (`GC 2022-04:50`, Elder Kevin S. Hamilton) is the standard modern paraphrase of `Ether 12:27`. Overcoming sin is true doctrine elsewhere—**but it is not what `Ether 12:27` says.** Across the BYU Scripture Citation Index (`core.53.db`), `Ether 12:27` is cited in **77** talks, while Moroni's problem in `12:23` appears in **1** and `12:25` in **2**. Putting verses 23–27 back together exposes what got dropped:
+*"Our greatest weaknesses can become our greatest strengths"* (Elder Kevin S. Hamilton, *"Then Will I Make Weak Things Become Strong,"* April 2022 General Conference) is the standard modern paraphrase of `Ether 12:27`. Overcoming sin is true doctrine elsewhere—**but it is not what `Ether 12:27` says.** Across the BYU Scripture Citation Index, `Ether 12:27` is cited in **77** talks, while Moroni's problem in `12:23` appears in **1** and `12:25` in **2**. Putting verses 23–27 back together exposes what got dropped:
 
 > **23** And I said unto him: Lord, the Gentiles will mock at these things, **because of our weakness in writing**; for Lord thou hast made us mighty in word by faith, but thou hast not made us mighty in writing...
 > **24** And thou hast made us that we could write but little, **because of the awkwardness of our hands**...
