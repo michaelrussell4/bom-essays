@@ -59,3 +59,14 @@ Pushing to `main` triggers [`.github/workflows/deploy.yml`](.github/workflows/de
      uv run python essays/02-work-and-glory-not-purpose/research.py
      uv run python essays/02-work-and-glory-not-purpose/research.py --verify
      ```
+
+3. **[Weak Things Made Strong: Why Ether 12:27 Is About God Working Through Weakness—Not Turning Your Flaws Into Personal Strengths](essays/03-weak-things-become-strong/essay.md)**
+   - Live essay: [https://michaelrussell4.github.io/bom-essays/essays/03-weak-things-become-strong/](https://michaelrussell4.github.io/bom-essays/essays/03-weak-things-become-strong/)
+   - Metadata: [`essays/03-weak-things-become-strong/meta.json`](essays/03-weak-things-become-strong/meta.json)
+   - Reproducible extraction & verification script: [`essays/03-weak-things-become-strong/research.py`](essays/03-weak-things-become-strong/research.py)
+   - Verified primary-source dataset: [`essays/03-weak-things-become-strong/evidence.json`](essays/03-weak-things-become-strong/evidence.json)
+   - Reproduce & verify locally (requires `resources/`):
+     ```bash
+     uv run python essays/03-weak-things-become-strong/research.py
+     uv run python essays/03-weak-things-become-strong/research.py --verify
+     ```
