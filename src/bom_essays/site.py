@@ -1,0 +1,1005 @@
+"""Static site generator for Book of Mormon primary-source essays."""
+
+from __future__ import annotations
+
+import html
+import json
+import math
+import re
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import markdown
+
+from .corpus import REPO_ROOT
+
+DEFAULT_REPO_URL = "https://github.com/michaelrussell4/bom-essays"
+
+_LEADING_H1_RE = re.compile(r"^\s*#\s+(.+?)\s*(?:\r?\n)+")
+_TABLE_RE = re.compile(r"(<table\b[^>]*>.*?</table>)", re.DOTALL | re.IGNORECASE)
+_SLUG_NUM_RE = re.compile(r"^(\d+)[-_]")
+_TAG_STRIP_RE = re.compile(r"<[^>]+>")
+
+
+@dataclass(frozen=True)
+class TocItem:
+    """Flattened heading entry extracted from rendered essay Markdown."""
+
+    level: int
+    id: str
+    name: str
+
+
+@dataclass(frozen=True)
+class EssayEntry:
+    """Parsed metadata, rendered HTML, and companion paths for a single essay."""
+
+    number: int
+    slug: str
+    title: str
+    subtitle: str
+    date: str
+    summary: str
+    tags: tuple[str, ...]
+    word_count: int
+    reading_minutes: int
+    body_html: str
+    toc_items: tuple[TocItem, ...]
+    source_dir: Path
+    has_research_py: bool
+    has_evidence_json: bool
+
+
+def _normalize_base_url(base_url: str) -> str:
+    cleaned = base_url.strip().rstrip("/")
+    if not cleaned:
+        return ""
+    return cleaned if cleaned.startswith("/") else f"/{cleaned}"
+
+
+def _url(base_url: str, path: str) -> str:
+    norm_path = path if path.startswith("/") else f"/{path}"
+    return f"{base_url}{norm_path}"
+
+
+def _flatten_toc(tokens: list[dict[str, Any]]) -> list[TocItem]:
+    items: list[TocItem] = []
+    for tok in tokens:
+        level = int(tok.get("level", 2))
+        if level in (2, 3):
+            items.append(TocItem(level=level, id=str(tok.get("id", "")), name=str(tok.get("name", ""))))
+        children = tok.get("children") or []
+        if children:
+            items.extend(_flatten_toc(children))
+    return items
+
+
+def _derive_number(slug: str, fallback: int) -> int:
+    match = _SLUG_NUM_RE.match(slug)
+    return int(match.group(1)) if match else fallback
+
+
+def _derive_summary(raw_md: str) -> str:
+    for block in raw_md.split("\n\n"):
+        stripped = block.strip()
+        if not stripped or stripped.startswith(("#", ">", "|", "-", "*", "---")) or re.match(r"^\d+\.", stripped):
+            continue
+        plain = re.sub(r"[*_`]", "", stripped)
+        plain = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", plain)
+        return re.sub(r"\s+", " ", plain).strip()[:280]
+    return ""
+
+
+def load_essays(essays_dir: Path | None = None) -> list[EssayEntry]:
+    """Discover and render all essays/*/essay.md files sorted by directory name."""
+    root = essays_dir or (REPO_ROOT / "essays")
+    if not root.exists():
+        return []
+
+    entries: list[EssayEntry] = []
+    for idx, essay_path in enumerate(sorted(root.glob("*/essay.md")), start=1):
+        folder = essay_path.parent
+        slug = folder.name
+        raw_md = essay_path.read_text(encoding="utf-8")
+
+        h1_match = _LEADING_H1_RE.match(raw_md)
+        fallback_title = h1_match.group(1).strip() if h1_match else slug.replace("-", " ").title()
+        body_md = raw_md[h1_match.end() :] if h1_match else raw_md
+
+        meta_path = folder / "meta.json"
+        meta: dict[str, Any] = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+
+        title = str(meta.get("title") or fallback_title)
+        subtitle = str(meta.get("subtitle") or "")
+        number = int(meta.get("number") or _derive_number(slug, idx))
+        date = str(meta.get("date") or "")
+        summary = str(meta.get("summary") or _derive_summary(body_md))
+        tags = tuple(str(t) for t in meta.get("tags", ()))
+
+        md = markdown.Markdown(
+            extensions=["tables", "toc", "fenced_code", "smarty", "sane_lists"],
+            extension_configs={"toc": {"toc_depth": "2-3", "permalink": "#"}},
+        )
+        rendered = md.convert(body_md)
+        rendered = _TABLE_RE.sub(r'<div class="table-wrap">\1</div>', rendered)
+        toc_items = tuple(_flatten_toc(getattr(md, "toc_tokens", [])))
+
+        plain_words = _TAG_STRIP_RE.sub(" ", rendered).split()
+        word_count = len(plain_words)
+        reading_minutes = max(1, math.ceil(word_count / 230))
+
+        entries.append(
+            EssayEntry(
+                number=number,
+                slug=slug,
+                title=title,
+                subtitle=subtitle,
+                date=date,
+                summary=summary,
+                tags=tags,
+                word_count=word_count,
+                reading_minutes=reading_minutes,
+                body_html=rendered,
+                toc_items=toc_items,
+                source_dir=folder,
+                has_research_py=(folder / "research.py").exists(),
+                has_evidence_json=(folder / "evidence.json").exists(),
+            )
+        )
+
+    entries.sort(key=lambda e: (e.number, e.slug))
+    return entries
+
+
+_STYLE_CSS = """\
+:root {
+  --bg: #faf8f3;
+  --bg-elevated: #f2eee4;
+  --bg-notice: #f4ece6;
+  --ink: #1b1a18;
+  --ink-muted: #5b574f;
+  --accent: #7c2d2b;
+  --accent-hover: #5e201e;
+  --border: #e4dfd3;
+  --code-bg: #efeae0;
+  --shadow: 0 1px 3px rgba(27, 26, 24, 0.06);
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #151412;
+  --bg-elevated: #1e1c19;
+  --bg-notice: #261c1b;
+  --ink: #ece7dc;
+  --ink-muted: #a9a295;
+  --accent: #d47b77;
+  --accent-hover: #e69894;
+  --border: #2e2b26;
+  --code-bg: #24211d;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover { color: var(--accent-hover); }
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: var(--accent);
+  z-index: 100;
+  transition: width 80ms linear;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.9rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+}
+
+.site-nav a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+.site-nav a:hover, .site-nav a[aria-current="page"] {
+  color: var(--ink);
+}
+
+.theme-btn {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  background: var(--bg-elevated);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+.theme-btn:hover { border-color: var(--accent); }
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.container-narrow {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.hero {
+  margin-bottom: 2.25rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 0.5rem;
+}
+
+.hero h1, .page-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  line-height: 1.15;
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+  letter-spacing: -0.015em;
+}
+
+.hero-lead {
+  font-size: 1.2rem;
+  color: var(--ink-muted);
+  max-width: 64ch;
+  margin: 0;
+}
+
+.ai-notice {
+  background: var(--bg-notice);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 2.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.ai-notice strong { color: var(--ink); }
+.ai-notice p { margin: 0; color: var(--ink-muted); }
+
+.essay-list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.essay-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.6rem 1.75rem;
+  box-shadow: var(--shadow);
+}
+
+.essay-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.6rem;
+}
+
+.badge-num {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.essay-card h2 {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  line-height: 1.25;
+  margin: 0 0 0.35rem;
+}
+
+.essay-card h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.essay-card h2 a:hover { color: var(--accent); }
+
+.essay-subtitle {
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--ink-muted);
+  margin: 0 0 0.85rem;
+}
+
+.essay-summary {
+  margin: 0 0 1.1rem;
+  max-width: 68ch;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.tag {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  padding: 0.15rem 0.55rem;
+  border-radius: 4px;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.essay-header {
+  max-width: 78ch;
+  margin-bottom: 2rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.essay-header .subtitle {
+  font-size: 1.28rem;
+  font-style: italic;
+  color: var(--ink-muted);
+  margin: 0 0 1.1rem;
+  line-height: 1.45;
+}
+
+.essay-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.toc-sidebar {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+  font-family: var(--font-sans);
+  font-size: 0.83rem;
+  line-height: 1.45;
+  padding-right: 0.75rem;
+  border-right: 1px solid var(--border);
+}
+
+.toc-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin: 0 0 0.75rem;
+}
+
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.toc-list li { margin-bottom: 0.45rem; }
+.toc-list li.toc-h3 { padding-left: 0.85rem; font-size: 0.79rem; }
+
+.toc-list a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  display: block;
+}
+.toc-list a:hover, .toc-list a.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.toc-mobile {
+  display: none;
+  margin-bottom: 1.75rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+}
+.toc-mobile summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prose {
+  max-width: 68ch;
+  min-width: 0;
+}
+
+.prose h2 {
+  font-family: var(--font-sans);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 2.6rem 0 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 4.5rem;
+}
+
+.prose h3 {
+  font-family: var(--font-sans);
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 2rem 0 0.65rem;
+  color: var(--ink);
+  scroll-margin-top: 4.5rem;
+}
+
+.prose .headerlink {
+  color: var(--border);
+  text-decoration: none;
+  margin-left: 0.4rem;
+  font-weight: 400;
+  font-size: 0.85em;
+}
+.prose h2:hover .headerlink, .prose h3:hover .headerlink {
+  color: var(--accent);
+}
+
+.prose p { margin: 0 0 1.15rem; }
+
+.prose ul, .prose ol {
+  margin: 0 0 1.25rem;
+  padding-left: 1.5rem;
+}
+.prose li { margin-bottom: 0.5rem; }
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+.prose blockquote p:last-child { margin-bottom: 0; }
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+}
+
+.prose pre {
+  background: var(--code-bg);
+  padding: 1rem 1.15rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.prose pre code { background: none; padding: 0; }
+
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2.25rem 0;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+
+.prose th, .prose td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.prose thead th {
+  background: var(--bg-elevated);
+  font-weight: 700;
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+}
+
+.prose tbody tr:last-child td { border-bottom: none; }
+
+.essay-footer-nav {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 1.75rem 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .essay-layout {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .toc-sidebar { display: none; }
+  .toc-mobile { display: block; }
+}
+
+@media print {
+  .site-header, .toc-sidebar, .toc-mobile, .reading-progress, .theme-btn, .essay-footer-nav {
+    display: none !important;
+  }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .prose { max-width: none; }
+}
+"""
+
+_MAIN_JS = """\
+(function () {
+  var btn = document.getElementById("theme-toggle");
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+  function updateButton() {
+    if (!btn) return;
+    btn.textContent = currentTheme() === "dark" ? "Light mode" : "Dark mode";
+  }
+  updateButton();
+  if (btn) {
+    btn.addEventListener("click", function () {
+      var next = currentTheme() === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("bom-essays-theme", next); } catch (e) {}
+      updateButton();
+    });
+  }
+
+  var bar = document.getElementById("reading-progress");
+  if (bar) {
+    window.addEventListener("scroll", function () {
+      var doc = document.documentElement;
+      var scrollTop = doc.scrollTop || document.body.scrollTop;
+      var maxScroll = doc.scrollHeight - doc.clientHeight;
+      var pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    }, { passive: true });
+  }
+
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-sidebar a"));
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    var linkById = {};
+    var targets = [];
+    tocLinks.forEach(function (a) {
+      var id = (a.getAttribute("href") || "").replace(/^#/, "");
+      var el = id ? document.getElementById(id) : null;
+      if (el) {
+        linkById[id] = a;
+        targets.push(el);
+      }
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(function (l) { l.classList.remove("active"); });
+          var active = linkById[entry.target.id];
+          if (active) active.classList.add("active");
+        }
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    targets.forEach(function (el) { observer.observe(el); });
+  }
+})();
+"""
+
+
+def _render_shell(
+    *,
+    title: str,
+    description: str,
+    base_url: str,
+    repo_url: str,
+    active_nav: str,
+    body_html: str,
+    include_progress: bool = False,
+) -> str:
+    style_href = _url(base_url, "/assets/style.css")
+    script_src = _url(base_url, "/assets/main.js")
+    home_href = _url(base_url, "/")
+    about_href = _url(base_url, "/about/")
+    progress_el = '<div class="reading-progress" id="reading-progress" aria-hidden="true"></div>' if include_progress else ""
+
+    nav_essays_attr = ' aria-current="page"' if active_nav == "essays" else ""
+    nav_about_attr = ' aria-current="page"' if active_nav == "about" else ""
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{html.escape(title)}</title>
+  <meta name="description" content="{html.escape(description)}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+  <script>
+    (function () {{
+      try {{
+        var saved = localStorage.getItem("bom-essays-theme");
+        if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {{
+          document.documentElement.setAttribute("data-theme", "dark");
+        }}
+      }} catch (e) {{}}
+    }})();
+  </script>
+  <link rel="stylesheet" href="{html.escape(style_href)}">
+</head>
+<body>
+  {progress_el}
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{html.escape(home_href)}">Book of Mormon Essays</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="{html.escape(home_href)}"{nav_essays_attr}>Essays</a>
+        <a href="{html.escape(about_href)}"{nav_about_attr}>About &amp; AI Disclosure</a>
+        <a href="{html.escape(repo_url)}" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+  {body_html}
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>AI Transparency:</strong> This project utilizes AI to research primary sources, draft essays, and build this site under the repository owner's direction; the owner does not claim full personal credit.</span>
+      <span><a href="{html.escape(about_href)}">Methodology &amp; Disclosure</a> &middot; <a href="{html.escape(repo_url)}" target="_blank" rel="noopener">Source on GitHub</a></span>
+    </div>
+  </footer>
+  <script src="{html.escape(script_src)}"></script>
+</body>
+</html>
+"""
+
+
+def _render_home(essays: list[EssayEntry], base_url: str, repo_url: str) -> str:
+    cards: list[str] = []
+    for e in essays:
+        essay_href = _url(base_url, f"/essays/{e.slug}/")
+        tags_html = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in e.tags)
+        links: list[str] = [f'<a href="{html.escape(essay_href)}">Read Essay &rarr;</a>']
+        if e.has_research_py:
+            links.append(
+                f'<a href="{html.escape(_url(base_url, f"/essays/{e.slug}/research.py"))}">research.py</a>'
+            )
+        if e.has_evidence_json:
+            links.append(
+                f'<a href="{html.escape(_url(base_url, f"/essays/{e.slug}/evidence.json"))}">evidence.json</a>'
+            )
+        links.append(
+            f'<a href="{html.escape(f"{repo_url}/tree/main/essays/{e.slug}")}" target="_blank" rel="noopener">GitHub Folder</a>'
+        )
+        date_part = f"<span>{html.escape(e.date)}</span>" if e.date else ""
+        subtitle_part = f'<p class="essay-subtitle">{html.escape(e.subtitle)}</p>' if e.subtitle else ""
+        cards.append(
+            f"""<article class="essay-card">
+  <div class="essay-meta-row">
+    <span class="badge-num">Essay {e.number:02d}</span>
+    {date_part}
+    <span>{e.reading_minutes} min read &middot; {e.word_count:,} words</span>
+  </div>
+  <h2><a href="{html.escape(essay_href)}">{html.escape(e.title)}</a></h2>
+  {subtitle_part}
+  <p class="essay-summary">{html.escape(e.summary)}</p>
+  <div class="tag-row">{tags_html}</div>
+  <div class="card-actions">{" ".join(links)}</div>
+</article>"""
+        )
+
+    body = f"""<main class="container">
+  <section class="hero">
+    <p class="eyebrow">Primary-Source Research &amp; Textual Analysis</p>
+    <h1>Book of Mormon Essays</h1>
+    <p class="hero-lead">Evidence-focused essays auditing Book of Mormon texts, eight historical editions (1830&ndash;2013), and nearly two centuries of Latter-day Saint sermons and literature.</p>
+  </section>
+  <aside class="ai-notice" aria-label="AI authorship disclosure">
+    <p><strong>AI Authorship &amp; Transparency Notice:</strong> This project utilizes AI to research local primary-source corpora, draft the essays, and build the Python toolkit and static site under the repository owner's direction. The project owner does not claim full personal credit for the writing or code; every scriptural quote, edition diff, and discourse count is backed by reproducible verification scripts in the public repository.</p>
+  </aside>
+  <section aria-label="Published Essays">
+    <div class="essay-list">
+      {"".join(cards) if cards else '<p>No essays published yet.</p>'}
+    </div>
+  </section>
+</main>"""
+
+    return _render_shell(
+        title="Book of Mormon Essays",
+        description="AI-assisted, primary-source essays examining Book of Mormon texts, historical editions, and Latter-day Saint discourse.",
+        base_url=base_url,
+        repo_url=repo_url,
+        active_nav="essays",
+        body_html=body,
+    )
+
+
+def _render_essay_page(
+    essay: EssayEntry,
+    prev_essay: EssayEntry | None,
+    next_essay: EssayEntry | None,
+    base_url: str,
+    repo_url: str,
+) -> str:
+    toc_links = "".join(
+        f'<li class="toc-h{item.level}"><a href="#{html.escape(item.id)}">{html.escape(item.name)}</a></li>'
+        for item in essay.toc_items
+    )
+    tags_html = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in essay.tags)
+    subtitle_html = f'<p class="subtitle">{html.escape(essay.subtitle)}</p>' if essay.subtitle else ""
+    date_part = f"<span>{html.escape(essay.date)}</span>" if essay.date else ""
+
+    source_links: list[str] = [
+        f'<a href="{html.escape(f"{repo_url}/blob/main/essays/{essay.slug}/essay.md")}" target="_blank" rel="noopener">Markdown Source</a>'
+    ]
+    if essay.has_research_py:
+        source_links.append(
+            f'<a href="{html.escape(_url(base_url, f"/essays/{essay.slug}/research.py"))}">research.py</a>'
+        )
+    if essay.has_evidence_json:
+        source_links.append(
+            f'<a href="{html.escape(_url(base_url, f"/essays/{essay.slug}/evidence.json"))}">evidence.json</a>'
+        )
+
+    prev_html = (
+        f'<a href="{html.escape(_url(base_url, f"/essays/{prev_essay.slug}/"))}">&larr; Essay {prev_essay.number:02d}: {html.escape(prev_essay.title)}</a>'
+        if prev_essay
+        else f'<a href="{html.escape(_url(base_url, "/"))}">&larr; All Essays</a>'
+    )
+    next_html = (
+        f'<a href="{html.escape(_url(base_url, f"/essays/{next_essay.slug}/"))}">Essay {next_essay.number:02d}: {html.escape(next_essay.title)} &rarr;</a>'
+        if next_essay
+        else f'<a href="{html.escape(_url(base_url, "/about/"))}">Methodology &amp; AI Disclosure &rarr;</a>'
+    )
+
+    body = f"""<main class="container">
+  <header class="essay-header">
+    <div class="essay-meta-row">
+      <span class="badge-num">Essay {essay.number:02d}</span>
+      {date_part}
+      <span>{essay.reading_minutes} min read &middot; {essay.word_count:,} words</span>
+    </div>
+    <h1 class="page-title">{html.escape(essay.title)}</h1>
+    {subtitle_html}
+    <div class="tag-row">{tags_html}</div>
+    <div class="card-actions">{" &middot; ".join(source_links)}</div>
+  </header>
+
+  <aside class="ai-notice" aria-label="AI-assisted essay disclosure">
+    <p><strong>AI-Assisted Essay Disclosure:</strong> Directed by the repository owner; researched, drafted, and verified with AI against local primary-source corpora. The project owner does not claim full personal credit for the writing or code.</p>
+  </aside>
+
+  <details class="toc-mobile">
+    <summary>Table of Contents</summary>
+    <ul class="toc-list" style="margin-top:0.65rem;">{toc_links}</ul>
+  </details>
+
+  <div class="essay-layout">
+    <aside class="toc-sidebar" aria-label="Table of Contents">
+      <p class="toc-title">Contents</p>
+      <ul class="toc-list">{toc_links}</ul>
+    </aside>
+    <article class="prose">
+      {essay.body_html}
+      <nav class="essay-footer-nav" aria-label="Essay navigation">
+        <span>{prev_html}</span>
+        <span>{next_html}</span>
+      </nav>
+    </article>
+  </div>
+</main>"""
+
+    return _render_shell(
+        title=f"{essay.title} — Book of Mormon Essays",
+        description=essay.summary or essay.subtitle or essay.title,
+        base_url=base_url,
+        repo_url=repo_url,
+        active_nav="essays",
+        body_html=body,
+        include_progress=True,
+    )
+
+
+def _render_about(base_url: str, repo_url: str, essay_count: int) -> str:
+    home_href = _url(base_url, "/")
+    body = f"""<main class="container-narrow">
+  <header class="essay-header">
+    <p class="eyebrow">Project Documentation</p>
+    <h1 class="page-title">About &amp; AI Authorship Disclosure</h1>
+    <p class="subtitle">How this project is directed, researched, written, and verified.</p>
+  </header>
+
+  <article class="prose">
+    <aside class="ai-notice">
+      <p><strong>Full AI Disclosure:</strong> This entire project utilizes AI to research primary sources, write the essays, build the Python analysis toolkit, and generate this static website under the direction of the repository owner (<code>michaelrussell4</code>). The repository owner chooses topics and points of view to explore, reviews outputs, and publishes the repository, and explicitly does <strong>not</strong> take full personal credit for authorship or implementation.</p>
+    </aside>
+
+    <h2>Purpose</h2>
+    <p><em>Book of Mormon Essays</em> is a public archive of long-form, evidence-driven essays examining Book of Mormon texts, textual evolution across historical printings, and Latter-day Saint sermon history. Rather than relying on vague recollections or secondary summaries, each essay is paired with a reproducible Python extraction script (<code>research.py</code>) and a structured JSON evidence bundle (<code>evidence.json</code>).</p>
+
+    <h2>Primary-Source Corpora</h2>
+    <p>All local research scripts query a unified offline corpus (stored locally in <code>resources/</code> and omitted from GitHub due to file size limits):</p>
+    <ul>
+      <li><strong>LDS Standard Works:</strong> Complete JSON texts of the Book of Mormon (6,604 verses), Doctrine and Covenants, Pearl of Great Price, Old Testament, and New Testament.</li>
+      <li><strong>Eight Book of Mormon Historical Editions:</strong> Digitized verse-by-verse text of the 1830, 1837, 1840, 1841, 1879, 1920, 1981, and 2013 editions.</li>
+      <li><strong>BYU Scripture Citation Index &amp; General Conference:</strong> 7,695 indexed talks and 126,100 scripture citations spanning the <em>Journal of Discourses</em> (1839&ndash;1886), <em>Teachings of the Prophet Joseph Smith</em>, General Conference (1942&ndash;April 2026), and October 2026 General Conference.</li>
+      <li><strong>Historical LDS Literature:</strong> 71 digitized 19th- and early-20th-century Latter-day Saint volumes (~6 million words).</li>
+    </ul>
+
+    <h2>Reproducibility &amp; Deployment</h2>
+    <p>This static site currently houses {essay_count} published essay(s) and automatically rebuilds and deploys to GitHub Pages via GitHub Actions on every push to <code>main</code>. Source code, Markdown drafts, extraction scripts, and verification checks are public at <a href="{html.escape(repo_url)}" target="_blank" rel="noopener">{html.escape(repo_url)}</a>.</p>
+
+    <p><a href="{html.escape(home_href)}">&larr; Return to the Essay Archive</a></p>
+  </article>
+</main>"""
+
+    return _render_shell(
+        title="About & AI Disclosure — Book of Mormon Essays",
+        description="Project methodology, primary-source corpora, and full AI authorship disclosure.",
+        base_url=base_url,
+        repo_url=repo_url,
+        active_nav="about",
+        body_html=body,
+    )
+
+
+def build_site(
+    out_dir: Path | None = None,
+    base_url: str = "",
+    repo_url: str = DEFAULT_REPO_URL,
+    essays_dir: Path | None = None,
+) -> Path:
+    """Build the complete static site into out_dir and return the output path."""
+    target = (out_dir or (REPO_ROOT / "dist")).resolve()
+    norm_base = _normalize_base_url(base_url)
+    essays = load_essays(essays_dir)
+
+    if target.exists():
+        shutil.rmtree(target)
+    (target / "assets").mkdir(parents=True, exist_ok=True)
+    (target / "about").mkdir(parents=True, exist_ok=True)
+
+    (target / ".nojekyll").write_text("", encoding="utf-8")
+    (target / "assets" / "style.css").write_text(_STYLE_CSS, encoding="utf-8")
+    (target / "assets" / "main.js").write_text(_MAIN_JS, encoding="utf-8")
+    (target / "index.html").write_text(_render_home(essays, norm_base, repo_url), encoding="utf-8")
+    (target / "about" / "index.html").write_text(
+        _render_about(norm_base, repo_url, len(essays)), encoding="utf-8"
+    )
+
+    for i, essay in enumerate(essays):
+        essay_out = target / "essays" / essay.slug
+        essay_out.mkdir(parents=True, exist_ok=True)
+        prev_e = essays[i - 1] if i > 0 else None
+        next_e = essays[i + 1] if i + 1 < len(essays) else None
+        (essay_out / "index.html").write_text(
+            _render_essay_page(essay, prev_e, next_e, norm_base, repo_url),
+            encoding="utf-8",
+        )
+        for companion in ("research.py", "evidence.json"):
+            src = essay.source_dir / companion
+            if src.exists():
+                shutil.copy2(src, essay_out / companion)
+
+    return target
