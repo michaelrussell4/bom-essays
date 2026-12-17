@@ -40,6 +40,18 @@ _ICON_BOOK = (
     '<polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
 )
 
+_FAVICON_SVG = """\
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#7c2d2b"/>
+  <rect x="4" y="4" width="56" height="56" rx="10" fill="none" stroke="#faf8f3" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M29.2 45h5.6v11.5l-2.8-2.3-2.8 2.3Z" fill="#d4a762"/>
+  <path d="M12 18.5c6.5-2.2 14.5-1.2 20 3.2 5.5-4.4 13.5-5.4 20-3.2V45c-6.5-2.2-14.5-1.2-20 3.2-5.5-4.4-13.5-5.4-20-3.2Z" fill="#faf8f3"/>
+  <path d="M32 21.7v26.5" stroke="#7c2d2b" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M17.5 26c3.5-.8 7.5-.4 10.5 1.2M17.5 32c3.5-.8 7.5-.4 10.5 1.2M17.5 38c3.5-.8 7.5-.4 10.5 1.2" stroke="#7c2d2b" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <path d="M46.5 26c-3.5-.8-7.5-.4-10.5 1.2M46.5 32c-3.5-.8-7.5-.4-10.5 1.2M46.5 38c-3.5-.8-7.5-.4-10.5 1.2" stroke="#7c2d2b" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+</svg>
+"""
+
 _LEADING_H1_RE = re.compile(r"^\s*#\s+(.+?)\s*(?:\r?\n)+")
 _TABLE_RE = re.compile(r"(<table\b[^>]*>.*?</table>)", re.DOTALL | re.IGNORECASE)
 _SLUG_NUM_RE = re.compile(r"^(\d+)[-_]")
@@ -1484,6 +1496,7 @@ def _render_shell(
 ) -> str:
     style_href = _url(base_url, "/assets/style.css")
     script_src = _url(base_url, "/assets/main.js")
+    favicon_href = _url(base_url, "/favicon.svg")
     home_href = _url(base_url, "/")
     index_href = _url(base_url, "/essays/")
     about_href = _url(base_url, "/about/")
@@ -1500,6 +1513,7 @@ def _render_shell(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(description)}">
+  <link rel="icon" type="image/svg+xml" href="{html.escape(favicon_href)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
@@ -1879,6 +1893,7 @@ def build_site(
     (target / "about").mkdir(parents=True, exist_ok=True)
 
     (target / ".nojekyll").write_text("", encoding="utf-8")
+    (target / "favicon.svg").write_text(_FAVICON_SVG, encoding="utf-8")
     (target / "assets" / "style.css").write_text(_STYLE_CSS, encoding="utf-8")
     (target / "assets" / "main.js").write_text(_MAIN_JS, encoding="utf-8")
     (target / "index.html").write_text(_render_home(essays, norm_base, repo_url), encoding="utf-8")
